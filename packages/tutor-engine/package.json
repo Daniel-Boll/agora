@@ -1,0 +1,20 @@
+{
+  "name": "@agora/tutor-engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc"
+  },
+  "dependencies": {
+    "@agora/brain-core": "workspace:*",
+    "@agora/contracts": "workspace:*",
+    "@agora/domain-blockchain": "workspace:*",
+    "@agora/provider-runtime": "workspace:*",
+    "zod": "^4.3.6"
+  }
+}

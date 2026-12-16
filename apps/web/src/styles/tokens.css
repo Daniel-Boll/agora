@@ -1,0 +1,109 @@
+/*
+ * Agorá semantic tokens.
+ * Direction A · Athenian Marble (light) and Direction B · Nocturnal Symposium (dark).
+ * Components read only these names; nothing below hard-codes a hue.
+ */
+
+@font-face {
+  font-family: 'Agora Serif Fallback';
+  src: local('Iowan Old Style'), local('Georgia');
+  size-adjust: 96%;
+}
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f6f4ed;
+  --card: #fffef9;
+  --fg: #292b26;
+  --muted: #68695f;
+  --quiet: #eceae1;
+  --border: #d9d7cc;
+  --line: #afafa1;
+  --accent: #a74527;
+  --warm: #f6e8dc;
+  --sage: #396c5a;
+  --leaf: #e3eee5;
+  --theatre: #222923;
+  --chalk: #e5ddc9;
+  --draft: #606456;
+  /* Portrait pigments as bare RGB triplets so the canvas can read them. */
+  --stone: 245 233 205;
+  --etch: 28 33 29;
+  --shadow: 49 43 29;
+  --on-accent: #fffef9;
+  --scrim: rgb(41 43 38 / 0.28);
+
+  --key:
+    inset 0 1px 0 rgb(255 255 255 / 0.18), 0 1px 2px rgb(var(--shadow) / 0.07),
+    0 2px 5px rgb(var(--shadow) / 0.03);
+  --stage:
+    0 1px 2px rgb(var(--shadow) / 0.05), 0 5px 13px -5px rgb(var(--shadow) / 0.11),
+    0 17px 32px -16px rgb(var(--shadow) / 0.12);
+  --drawer: 0 2px 6px rgb(var(--shadow) / 0.08), 0 16px 42px -8px rgb(var(--shadow) / 0.21);
+
+  --serif: 'Newsreader', 'Iowan Old Style', 'Agora Serif Fallback', Georgia, 'Times New Roman', serif;
+  --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, Arial, sans-serif;
+  --mono: 'JetBrains Mono', 'SFMono-Regular', ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace;
+
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+
+  --radius-control: 8px;
+  --radius-card: 16px;
+  --radius-chip: 999px;
+
+  --measure: 66ch;
+  --leading: 1.5;
+  --column: 1120px;
+
+  --ease: cubic-bezier(0.2, 0.75, 0.22, 1);
+  --settle: 180ms;
+  --enter: 260ms;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #191d1b;
+  --card: #222723;
+  --fg: #f3eedf;
+  --muted: #b7b8ac;
+  --quiet: #2c322d;
+  --border: #41483f;
+  --line: #777e72;
+  --accent: #fa9f78;
+  --warm: #432e24;
+  --sage: #95ceaf;
+  --leaf: #263d32;
+  --theatre: #101512;
+  --chalk: #dce0cb;
+  --draft: #49544b;
+  --stone: 221 225 202;
+  --etch: 17 22 20;
+  --shadow: 0 0 0;
+  --on-accent: #191d1b;
+  --scrim: rgb(0 0 0 / 0.45);
+  --key: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 1px 3px rgb(var(--shadow) / 0.19);
+  --stage:
+    0 1px 2px rgb(0 0 0 / 0.18), 0 5px 13px -5px rgb(0 0 0 / 0.3), 0 17px 32px -16px rgb(0 0 0 / 0.36);
+  --drawer: 0 2px 6px rgb(0 0 0 / 0.25), 0 16px 42px -8px rgb(0 0 0 / 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --settle: 0ms;
+    --enter: 0ms;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

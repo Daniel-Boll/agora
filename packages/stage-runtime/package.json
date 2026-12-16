@@ -1,0 +1,17 @@
+{
+  "name": "@agora/stage-runtime",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc"
+  },
+  "dependencies": {
+    "@agora/contracts": "workspace:*",
+    "zod": "^4.6.7"
+  }
+}

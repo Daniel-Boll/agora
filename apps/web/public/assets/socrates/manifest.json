@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "source": "aquarium-blender",
+  "blenderVersion": "4.5.17 LTS",
+  "width": 420,
+  "height": 450,
+  "normalConvention": "opengl",
+  "depthNear": "white",
+  "passes": {
+    "normal": "socrates-normal.png",
+    "ao": "socrates-ao.png",
+    "depth": "socrates-depth.png"
+  },
+  "sha256": {
+    "socrates-normal.png": "0ca44f38788c836c54da52c9d6bc29cfedae6d7bd1be515730e314301c36db41",
+    "socrates-ao.png": "9b67be671ce3743a21b7b80ce58975af3d75f9a680052595c11ead10a7a6aa19",
+    "socrates-depth.png": "214eaa1e19615c26f90b75ffa199dcebbbeac7a471b4eaf143e9cb3323d5a8dc"
+  }
+}

@@ -1,0 +1,1432 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>Brain Atlas · Agorá</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f6f4ed;
+        --fg: #292b26;
+        --card: #fffef9;
+        --muted: #68695f;
+        --quiet: #eceae1;
+        --border: #d9d7cc;
+        --line: #afafa1;
+        --accent: #a74527;
+        --warm: #f6e8dc;
+        --sage: #396c5a;
+        --leaf: #e3eee5;
+        --theatre: #222923;
+        --stone: 245 233 205;
+        --etch: 28 33 29;
+        --chalk: #e5ddc9;
+        --draft: #606456;
+        --shadow: 49 43 29;
+        --key:
+          inset 0 1px 0 rgb(255 255 255/0.18), 0 1px 2px rgb(var(--shadow)/0.07),
+          0 2px 5px rgb(var(--shadow)/0.03);
+        --stage:
+          0 1px 2px rgb(var(--shadow)/0.05), 0 5px 13px -5px rgb(var(--shadow)/0.11),
+          0 17px 32px -16px rgb(var(--shadow)/0.12);
+        --drawer: 0 2px 6px rgb(var(--shadow)/0.08), 0 16px 42px -8px rgb(var(--shadow)/0.21);
+        --serif: 'Newsreader', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
+        --font-sans: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+        --font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+        --radius: 16px;
+        --ease: cubic-bezier(0.2, 0.75, 0.22, 1);
+      }
+      [data-theme='dark'] {
+        color-scheme: dark;
+        --bg: #191d1b;
+        --fg: #f3eedf;
+        --card: #222723;
+        --muted: #b7b8ac;
+        --quiet: #2c322d;
+        --border: #41483f;
+        --line: #777e72;
+        --accent: #fa9f78;
+        --warm: #432e24;
+        --sage: #95ceaf;
+        --leaf: #263d32;
+        --theatre: #101512;
+        --stone: 221 225 202;
+        --etch: 17 22 20;
+        --draft: #49544b;
+        --shadow: 0 0 0;
+        --chalk: #dce0cb;
+        --key: inset 0 1px 0 rgb(255 255 255/0.05), 0 1px 3px rgb(var(--shadow)/0.19);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font: 14px/1.5 var(--font-sans);
+        color: var(--fg);
+        -webkit-font-smoothing: antialiased;
+      }
+      header,
+      main {
+        background: var(--bg);
+        color: var(--fg);
+      }
+      header {
+        border-bottom: 1px solid var(--border);
+      }
+      .wrap,
+      .bar {
+        width: min(1120px, 92%);
+        margin: auto;
+      }
+      .bar,
+      .row,
+      .cluster,
+      .brand,
+      button,
+      .key,
+      .chip {
+        display: flex;
+        align-items: center;
+      }
+      .bar {
+        min-height: 68px;
+        gap: 20px;
+      }
+      .brand {
+        font: 31px/1 var(--serif);
+        letter-spacing: -1.6px;
+        gap: 9px;
+      }
+      .brand svg {
+        color: var(--accent);
+        width: 31px;
+        height: 33px;
+      }
+      .crumb {
+        border-left: 1px solid var(--border);
+        padding-left: 20px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .crumb b {
+        font-weight: 500;
+        color: var(--fg);
+      }
+      .crumb i {
+        font-style: normal;
+        color: var(--line);
+        padding: 0 8px;
+      }
+      .grow {
+        flex: 1;
+      }
+      .row {
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .cluster {
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .stack {
+        display: grid;
+        gap: 16px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+        font-weight: 400;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: var(--serif);
+        line-height: 1.08;
+        letter-spacing: -0.04em;
+      }
+      h1 {
+        font-size: clamp(35px, 4.4vw, 52px);
+      }
+      h2 {
+        font-size: 28px;
+      }
+      h3 {
+        font-size: 21px;
+        letter-spacing: -0.02em;
+      }
+      p {
+        line-height: 1.5;
+        max-width: 66ch;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      button,
+      select {
+        cursor: pointer;
+      }
+      button {
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        min-height: 36px;
+        justify-content: center;
+        padding: 6px 12px;
+        gap: 8px;
+        font-size: 13px;
+        font-weight: 500;
+        transition:
+          background 0.18s,
+          color 0.18s,
+          box-shadow 0.18s,
+          transform 0.18s var(--ease);
+      }
+      button:hover {
+        background: var(--quiet);
+      }
+      button:active:enabled {
+        transform: translateY(1px);
+      }
+      button:disabled {
+        cursor: default;
+        opacity: 0.47;
+      }
+      button:focus-visible,
+      select:focus-visible,
+      input:focus-visible,
+      [tabindex]:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+      }
+      button svg,
+      .icon {
+        width: 17px;
+        height: 17px;
+        flex-shrink: 0;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .square {
+        padding: 6px;
+        width: 36px;
+      }
+      .key,
+      select {
+        border: 1px solid var(--border);
+        background: var(--card);
+        box-shadow: var(--key);
+      }
+      .primary,
+      .primary:hover {
+        background: var(--fg);
+        color: var(--bg);
+        box-shadow: var(--key);
+      }
+      .primary:hover {
+        opacity: 0.91;
+      }
+      .chip {
+        border-radius: 24px;
+        min-height: 34px;
+        color: var(--muted);
+      }
+      .chip[aria-pressed='true'] {
+        background: var(--fg);
+        color: var(--bg);
+      }
+      .sheet {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--stage);
+      }
+      .mono,
+      output {
+        font: 12px/1.5 var(--font-mono);
+        font-variant-numeric: tabular-nums;
+      }
+      .kicker {
+        font: 500 11px/1.5 var(--font-mono);
+        letter-spacing: 0.105em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .rust {
+        color: var(--accent);
+      }
+      .sage {
+        color: var(--sage);
+      }
+      .small {
+        font-size: 12px;
+      }
+      .intro {
+        padding: 32px 0 24px;
+        display: flex;
+        align-items: end;
+        gap: 14px;
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      .intro .kicker {
+        margin-bottom: 6px;
+        color: var(--accent);
+      }
+      .wrap {
+        padding-bottom: 40px;
+      }
+      .rule {
+        height: 1px;
+        background: var(--border);
+      }
+      .ticks {
+        display: flex;
+        gap: 4px;
+      }
+      .ticks i {
+        display: block;
+        flex: 1;
+        height: 6px;
+        background: var(--border);
+        border-radius: 2px;
+      }
+      .ticks .on {
+        background: var(--sage);
+      }
+      .theatre {
+        position: relative;
+        background: var(--theatre);
+        color: var(--chalk);
+        isolation: isolate;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+      }
+      .theatre canvas {
+        display: block;
+        max-width: 100%;
+        object-fit: contain;
+        image-rendering: pixelated;
+        position: relative;
+        z-index: 1;
+      }
+      .draft {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        fill: none;
+        stroke: var(--draft);
+        stroke-width: 0.8;
+        pointer-events: none;
+      }
+      .plate {
+        position: absolute;
+        inset: 16px;
+        pointer-events: none;
+        z-index: 2;
+        border: 1px solid color-mix(in srgb, var(--draft) 60%, transparent);
+      }
+      .plate:before,
+      .plate:after {
+        content: '';
+        position: absolute;
+        width: 9px;
+        height: 9px;
+        border: solid var(--chalk);
+        opacity: 0.7;
+      }
+      .plate:before {
+        top: -1px;
+        left: -1px;
+        border-width: 1px 0 0 1px;
+      }
+      .plate:after {
+        bottom: -1px;
+        right: -1px;
+        border-width: 0 1px 1px 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .slide {
+        animation: enter 0.26s var(--ease);
+      }
+      @keyframes enter {
+        from {
+          opacity: 0;
+          transform: translateX(12px);
+        }
+      }
+      @media (max-width: 800px) {
+        .wrap,
+        .bar {
+          width: 94%;
+        }
+        .bar {
+          gap: 12px;
+        }
+        .crumb {
+          padding-left: 12px;
+        }
+        .intro {
+          padding: 24px 0 20px;
+        }
+        .wrap {
+          padding-bottom: 28px;
+        }
+      }
+      @media (max-width: 580px) {
+        .wrap,
+        .bar {
+          width: 92%;
+        }
+        .brand {
+          font-size: 27px;
+          gap: 5px;
+        }
+        .brand svg {
+          width: 26px;
+        }
+        .bar {
+          gap: 6px;
+          min-height: 60px;
+        }
+        .crumb {
+          font-size: 12px;
+          padding-left: 9px;
+          margin-left: 4px;
+        }
+        .optional {
+          display: none;
+        }
+        button {
+          min-height: 40px;
+        }
+        .chip {
+          min-height: 38px;
+          padding: 6px 10px;
+        }
+        .intro {
+          padding: 21px 0 18px;
+        }
+        .kicker {
+          font-size: 10px;
+        }
+        h1 {
+          font-size: 33px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *:before,
+        *:after {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+    <style>
+      .intro {
+        align-items: center;
+      }
+      .domain {
+        position: relative;
+      }
+      .domain select {
+        font-size: 14px;
+        border-radius: 9px;
+        min-height: 40px;
+        appearance: none;
+        padding: 9px 38px 9px 14px;
+      }
+      .domain svg {
+        position: absolute;
+        right: 13px;
+        top: 12px;
+        pointer-events: none;
+      }
+      .chart {
+        position: relative;
+      }
+      .toolbar {
+        padding: 14px 18px;
+        gap: 8px;
+        flex-wrap: wrap;
+        border-bottom: 1px solid var(--border);
+      }
+      #filters {
+        gap: 2px;
+      }
+      .goal-text {
+        font-size: 13px;
+        color: var(--accent);
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      #board {
+        height: 520px;
+        position: relative;
+        background: radial-gradient(var(--border) 0.8px, transparent 1px) center/17px 17px;
+      }
+      #nodes {
+        overflow: clip;
+        overflow-clip-margin: 8px;
+      }
+      #nodes,
+      #edges {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .concept {
+        position: absolute;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        width: 82px;
+        height: 82px;
+        translate: -50% -50%;
+        color: var(--sage);
+        transition:
+          opacity 0.26s,
+          scale 0.18s var(--ease);
+        box-shadow: 0 0 0 3px var(--card);
+      }
+      .medal {
+        width: 100%;
+        height: 100%;
+        stroke: none;
+        filter: drop-shadow(0 2px 2px rgb(var(--shadow) / 0.09));
+        background: var(--card);
+        border-radius: 50%;
+      }
+      .concept:hover,
+      .concept:focus-visible,
+      .concept.selected {
+        scale: 1.07;
+        opacity: 1;
+        z-index: 2;
+      }
+      .concept.selected {
+        outline: 2px solid var(--accent);
+        outline-offset: 4px;
+      }
+      .concept.dim {
+        opacity: 0.32;
+      }
+      .concept.dim:hover,
+      .concept.dim:focus-visible,
+      .concept.dim.selected {
+        opacity: 1;
+      }
+      .ghost {
+        color: var(--muted);
+        box-shadow:
+          0 0 0 6px var(--quiet),
+          0 0 0 7px var(--border);
+      }
+      .goal {
+        color: var(--accent);
+        box-shadow:
+          0 0 0 6px var(--warm),
+          0 0 0 7px color-mix(in srgb, var(--accent) 35%, transparent);
+      }
+      .due,
+      .due .label {
+        color: var(--accent);
+      }
+      .due:before {
+        content: '';
+        position: absolute;
+        inset: -2px;
+        border: 1px solid var(--accent);
+        border-radius: 50%;
+        animation: pulse 4s infinite;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          scale: 1;
+          opacity: 0.25;
+        }
+        50% {
+          scale: 1.12;
+          opacity: 0.04;
+        }
+      }
+      .label,
+      .retrieval {
+        position: absolute;
+        top: calc(100% + 8px);
+        white-space: nowrap;
+        color: var(--fg);
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1.45;
+        padding: 0 4px;
+        background: var(--card);
+        border-radius: 4px;
+      }
+      .retrieval {
+        top: calc(100% + 30px);
+        font-size: 11px;
+        color: var(--accent);
+      }
+      .legend {
+        border-top: 1px solid var(--border);
+        padding: 18px 22px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px 26px;
+        justify-content: center;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .legend span {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .legend i {
+        border-radius: 50%;
+        height: 13px;
+        width: 13px;
+        border: 2px solid var(--sage);
+      }
+      .legend .infer {
+        border: 1.5px dashed var(--muted);
+        box-shadow: 0 0 0 3px var(--quiet);
+      }
+      .legend .decay {
+        border-color: var(--accent);
+        background: var(--warm);
+      }
+      .legend .fracture {
+        background: var(--accent);
+        color: var(--card);
+        border: 0;
+        display: grid;
+        place-content: center;
+        font: 12px var(--font-mono);
+      }
+      .legend .path {
+        height: 2px;
+        border: 0;
+        background: var(--accent);
+        width: 21px;
+        position: relative;
+      }
+      .path:after {
+        content: '';
+        position: absolute;
+        right: -1px;
+        top: -3px;
+        border-left: 5px solid var(--accent);
+        border-top: 4px solid transparent;
+        border-bottom: 4px solid transparent;
+      }
+      #drawer {
+        position: absolute;
+        top: 9px;
+        right: 10px;
+        z-index: 4;
+        width: min(340px, 96%);
+        padding: 18px;
+        box-shadow: var(--drawer);
+        font-size: 13px;
+        gap: 13px;
+      }
+      #drawer.left {
+        right: auto;
+        left: 10px;
+      }
+      #drawer .kicker {
+        font-size: 10px;
+      }
+      #drawer h2 {
+        font-size: 26px;
+      }
+      .ledger {
+        padding-left: 16px;
+        margin: 5px 0 0;
+      }
+      .ledger li::marker {
+        color: var(--sage);
+      }
+      #claim {
+        background: var(--warm);
+        color: var(--accent);
+        border-radius: 6px;
+        padding: 8px 11px;
+      }
+      #curve {
+        display: block;
+        width: 100%;
+        height: 49px;
+      }
+      .axis span {
+        font-size: 10px;
+      }
+      #probe {
+        font: 20px/1.5 var(--serif);
+        border-left: 2px solid var(--accent);
+        padding-left: 12px;
+      }
+      .chart:has(#drawer:not([hidden])) #board {
+        min-height: 550px;
+      }
+      @media (max-width: 930px) {
+        .concept {
+          width: 65px;
+          height: 65px;
+        }
+        .label {
+          font-size: 13px;
+        }
+        .legend {
+          gap: 10px 16px;
+          padding: 16px 10px;
+          font-size: 11px;
+        }
+        .toolbar {
+          padding: 12px;
+        }
+        .chip {
+          padding: 6px 10px;
+        }
+        .goal-text {
+          font-size: 12px;
+        }
+        .chart:has(#drawer:not([hidden])) #board {
+          min-height: 560px;
+        }
+      }
+      @media (max-width: 630px) {
+        .intro {
+          gap: 10px;
+        }
+        .domain select {
+          font-size: 13px;
+          padding: 8px 30px 8px 9px;
+        }
+        .domain svg {
+          right: 8px;
+        }
+        .concept {
+          width: 53px;
+          height: 53px;
+        }
+        .label {
+          font-size: 11px;
+          top: calc(100% + 6px);
+        }
+        .retrieval {
+          display: none;
+        }
+        #board {
+          height: 600px;
+        }
+        .legend {
+          gap: 10px 14px;
+        }
+        .toolbar {
+          justify-content: center;
+          gap: 10px;
+          padding: 10px 5px;
+        }
+        .chip {
+          font-size: 12px;
+          padding: 6px 8px;
+        }
+        #filters {
+          justify-content: center;
+        }
+        .intro h1 {
+          font-size: 32px;
+        }
+        #drawer,
+        #drawer.left {
+          left: 2%;
+          right: auto;
+        }
+      }
+      @media (max-width: 380px) {
+        .chip {
+          font-size: 11px;
+          padding: 5px;
+        }
+        .intro h1 {
+          font-size: 29px;
+        }
+        .intro {
+          gap: 5px;
+        }
+        .domain select {
+          font-size: 12px;
+        }
+        .label {
+          font-size: 10px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <div class="brand">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 36 38"
+            fill="none"
+            stroke="currentColor"
+            stroke-linejoin="round"
+            stroke-width="1.7"
+          >
+            <path d="M2 5Q12 7 18 3Q24 7 34 5L31 13Q35 29 18 35Q1 29 5 13Z" />
+            <path d="M4 9Q13 8 18 16Q23 8 32 9M15 20L18 25L21 20M11 25L12 30M18 28V33M25 25L24 30" />
+            <circle cx="11.5" cy="15.5" r="5" />
+            <circle cx="24.5" cy="15.5" r="5" />
+            <g fill="currentColor">
+              <circle cx="11.5" cy="15.5" r="1.4" />
+              <circle cx="24.5" cy="15.5" r="1.4" />
+            </g></svg
+          >Agorá
+        </div>
+        <div class="crumb"><b>Brain Atlas</b></div>
+        <div class="grow"></div>
+        <button
+          id="theme"
+          class="square"
+          aria-label="Switch to Nocturnal Symposium"
+          title="Nocturnal Symposium"
+        >
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+    <main>
+      <div class="wrap">
+        <div class="intro">
+          <div>
+            <div class="kicker">Knowledge map</div>
+            <h1>Brain Atlas</h1>
+          </div>
+          <label class="domain"
+            ><select id="domain" aria-label="Choose a Stoa">
+              <option>Distributed Systems</option>
+              <option>Linear Algebra</option></select
+            ><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" /></svg
+          ></label>
+        </div>
+        <section class="sheet chart">
+          <div class="row toolbar">
+            <div id="filters" class="cluster" aria-label="Filter concepts"></div>
+            <div class="goal-text">
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M5 22V4q4-3 8 0t7 0v10q-4 3-7 0t-8 0" /></svg
+              ><span class="optional">Goal</span><span id="goal"></span>
+            </div>
+          </div>
+          <div id="board">
+            <svg id="edges" aria-hidden="true"></svg>
+            <div id="nodes"></div>
+            <aside id="drawer" class="sheet stack slide" hidden aria-label="Concept inspector">
+              <div class="row">
+                <div>
+                  <div class="kicker sage" id="status"></div>
+                  <h2 id="name"></h2>
+                </div>
+                <button id="close" class="square" aria-label="Close inspector">
+                  <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+                    <path d="M5 5l14 14M19 5 5 19" />
+                  </svg>
+                </button>
+              </div>
+              <div id="levels"></div>
+              <div id="claim"></div>
+              <div>
+                <div class="kicker">Evidence ledger</div>
+                <ul class="ledger" id="ledger"></ul>
+              </div>
+              <div>
+                <div class="row"><span class="kicker">FSRS</span><span id="memory" class="mono"></span></div>
+                <svg
+                  id="curve"
+                  viewBox="0 0 274 49"
+                  role="img"
+                  aria-label="Retrievability curve. Dashed line marks 75 percent."
+                ></svg>
+                <div class="row mono muted axis">
+                  <span id="elapsed"></span><span>Today</span><span id="ahead"></span>
+                </div>
+              </div>
+              <div>
+                <div class="kicker">Cross-domain analogy</div>
+                <p id="analogy"></p>
+              </div>
+              <button class="primary" id="ask">
+                Summon Socrates to Probe
+                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M4 12h16m-6-6 6 6-6 6" />
+                </svg>
+              </button>
+              <p id="probe" aria-live="polite" hidden></p>
+            </aside>
+          </div>
+          <div class="legend">
+            <span><i></i>Verified</span><span><i class="infer"></i>Inferred / provisional</span
+            ><span><i class="decay"></i>R &lt; 75%</span><span><i class="fracture">ϟ</i>Misconception</span
+            ><span><i class="path"></i>Frontier path</span>
+          </div>
+        </section>
+      </div>
+    </main>
+    <script>
+      const $ = (id) => document.getElementById(id),
+        icon = (d, v = 24) =>
+          '<svg class="icon" aria-hidden="true" viewBox="0 0 ' + v + ' ' + v + '"><path d="' + d + '"/></svg>';
+      const moods = ['Contemplative', 'Probing', 'Skeptical', 'Breakthrough'];
+      const ticks = (n) =>
+        '<span class="ticks" aria-hidden="true">' +
+        Array.from({ length: 5 }, (_, i) => '<i class="' + (i < n ? 'on' : '') + '"></i>').join('') +
+        '</span>';
+      let portrait;
+      $('theme').onclick = () => {
+        const dark = document.documentElement.dataset.theme !== 'dark';
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        const name = dark ? 'Athenian Marble' : 'Nocturnal Symposium';
+        $('theme').title = name;
+        $('theme').setAttribute('aria-label', 'Switch to ' + name);
+        $('theme').innerHTML = icon(
+          dark
+            ? 'M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5'
+            : 'M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z',
+        );
+        portrait?.update({});
+      };
+      // Each record pairs an evidence excerpt with a domain-specific transfer prompt.
+      const stoas = [
+        [
+          [
+            'Replication',
+            5,
+            96,
+            24,
+            'Explained why a lost replica can be rebuilt.',
+            'Replayed a write after a node failure.',
+            'Version control · A clone can supply a missing history.',
+            'What can a second replica preserve if both replicas apply the same bad write?',
+          ],
+          [
+            'Network delays',
+            4,
+            69,
+            6,
+            'Separated delivery order from send order.',
+            'Traced two packets across unequal paths.',
+            'Queues · Service time differs from time spent waiting.',
+            'What observation would distinguish a delayed reply from a lost one?',
+          ],
+          [
+            'Quorums',
+            4,
+            93,
+            18,
+            'Proved that two majorities intersect.',
+            'Found a disjoint pair of two-node sets.',
+            'Set theory · Two large subsets must share an element.',
+            'How many servers can a seven-node cluster lose and still elect a leader?',
+          ],
+          [
+            'Log Matching',
+            3,
+            84,
+            14.2,
+            'Explained why the entire prefix must match.',
+            'Located a conflict with one hint.',
+            'Git · A shared commit identifies its parent history.',
+            'Two logs agree at index 42 but differ in term. What follows about their prefixes?',
+          ],
+          [
+            'Election timeouts',
+            3,
+            88,
+            11,
+            'Related jitter to fewer simultaneous votes.',
+            'Traced a split vote with guidance.',
+            'Music · Two unsynchronized clocks drift out of phase.',
+            'What happens when every server draws the same timeout?',
+          ],
+          [
+            'Read consistency',
+            3,
+            82,
+            9,
+            'Inferred from a quorum intersection proof.',
+            'Direct read probe still pending.',
+            'Caching · Two views can disagree about the latest write.',
+            'How could an isolated leader return an outdated result?',
+          ],
+          [
+            'Leader election',
+            2,
+            91,
+            12,
+            'Counted votes in a five-node election.',
+            'Predicted a commit by an isolated leader.',
+            'Governance · A mandate depends on a quorum.',
+            'S1 is isolated from four peers. What prevents it from committing a new write?',
+            'An isolated leader can commit a new write alone.',
+            'One copy cannot form a majority of five.',
+          ],
+          [
+            'Failure detection',
+            4,
+            72,
+            8,
+            'Distinguished suspicion from proof of failure.',
+            'Compared two heartbeat intervals.',
+            'Medicine · A missed signal can have several causes.',
+            'How would you detect a slow process without assuming it crashed?',
+          ],
+          [
+            'Raft safety',
+            1,
+            80,
+            5,
+            'Traced a guided leader change.',
+            'Independent safety proof still pending.',
+            'Accounting · A closed ledger constrains later entries.',
+            'Which invariant keeps two different commands from being applied at the same index?',
+          ],
+          [
+            'Liveness',
+            2,
+            85,
+            8,
+            'Identified the effect of an endless partition.',
+            'Followed a trace with repeated retries.',
+            'Scheduling · Runnable tasks may still starve.',
+            'Can a cluster preserve safety forever without making progress?',
+          ],
+        ],
+        [
+          [
+            'Vectors',
+            5,
+            97,
+            26,
+            'Taught coordinate addition in two bases.',
+            'Constructed a zero sum geometrically.',
+            'Navigation · Displacements add along a route.',
+            'What stays fixed when a vector is written in a different basis?',
+          ],
+          [
+            'Matrices',
+            4,
+            71,
+            8,
+            'Computed a matrix product by columns.',
+            'Composed two planar maps.',
+            'Programming · Composition changes when function order changes.',
+            'How do you read the image of a basis vector from a matrix?',
+          ],
+          [
+            'Linear maps',
+            4,
+            94,
+            21,
+            'Tested additivity and homogeneity.',
+            'Disproved linearity for a translation.',
+            'Signals · Superposition separates inputs.',
+            'Which input disproves linearity of a nonzero translation?',
+          ],
+          [
+            'Span',
+            3,
+            84,
+            11,
+            'Generated a plane from two vectors.',
+            'Recognized a dependent set with help.',
+            'Color · Primaries constrain the colors you can mix.',
+            'When does a third vector fail to enlarge a span?',
+          ],
+          [
+            'Row reduction',
+            3,
+            88,
+            10,
+            'Explained pivot positions.',
+            'Solved a triangular system with help.',
+            'Logic · Equivalent propositions preserve the solution set.',
+            'Which solutions change after swapping two equations?',
+          ],
+          [
+            'Kernel',
+            3,
+            79,
+            10,
+            'Inferred from the linear map exercise.',
+            'A direct null-space probe is pending.',
+            'Compression · Some differences disappear in the output.',
+            'What does a nonzero kernel imply about injectivity?',
+          ],
+          [
+            'Eigenvectors',
+            2,
+            92,
+            13,
+            'Followed a scaling example.',
+            'Classified zero as an eigenvector.',
+            'Dynamics · Some directions persist over time.',
+            'Which vectors keep their span under a reflection?',
+            'The zero vector is an eigenvector.',
+            'Zero solves Av = λv for every λ and cannot specify a direction.',
+          ],
+          [
+            'Rank',
+            4,
+            68,
+            7,
+            'Counted pivots and independent columns.',
+            'Checked rank after a row swap.',
+            'Audio · Duplicate channels carry no extra independent signal.',
+            'What does one zero row in a reduced square matrix imply?',
+          ],
+          [
+            'Diagonalization',
+            1,
+            86,
+            6,
+            'Read a change of basis example.',
+            'An independent construction is pending.',
+            'Mechanics · Normal modes separate coupled motions.',
+            'What fails if the eigenvectors do not span the space?',
+          ],
+          [
+            'Eigenspaces',
+            2,
+            86,
+            9,
+            'Found one direction for a repeated eigenvalue.',
+            'Followed a null-space construction.',
+            'Geometry · A plane can contain many invariant lines.',
+            'Why can one eigenvalue have two independent eigenvectors?',
+          ],
+        ],
+      ];
+      const glyphs = [
+        'M3 6l9-4 9 4-9 4zM3 11l9 4 9-4M3 16l9 4 9-4',
+        'M3 12h4l3-8 4 16 3-8h4',
+        'M13 12a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0M22 12a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0',
+        'M4 4v16m16-16v16M8 6h8M8 10h8M8 14h5M8 18h5',
+        'M20 13a8 8 0 1 1-16 0 8 8 0 0 1 16 0M9 2h6m-3 3V2m0 7v4l3 2',
+        'M2 12q10-15 20 0-10 15-20 0M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
+        'M9 3h6v6H9zM2 16h6v5H2zM16 16h6v5h-6zM12 9v4m-7 3v-3h14v3',
+        'M3 12a9 9 0 1 0 9-9m0 4a5 5 0 1 1-5 5M12 12 4 4m8 8h.1',
+        'M12 2 4 5v6q0 6 8 11 8-5 8-11V5zM8 11l3 3 5-5',
+        'M5 6a9 9 0 1 1-2 9M5 2v5h5m0 1 6 4-6 4Z',
+      ];
+      const mathGlyphs = [
+        'M4 20 20 4M10 4h10v10M4 10v10h10',
+        'M7 3H4v18h3m10-18h3v18h-3M9 8h1m4 0h1m-6 8h1m4 0h1',
+        'M4 18 8 6h12l-4 12zM4 18l16-12',
+        'M3 20h18M4 20 12 3m-8 17L20 9',
+        'M4 5h16M4 12h10m-10 7h5',
+        'M4 5l8 14 8-14M4 19h16',
+        'M4 20 20 4M11 4h9v9M3 13l8 8',
+        'M4 20V4m6 16V7m6 13v-6m5 6H2',
+        'M7 3H4v18h3m10-18h3v18h-3M8 7h2m1 5h2m1 5h2',
+        'M3 18 9 6h12l-6 12zM2 12h20M12 3v18',
+      ];
+      const edges = [
+        [0, 2],
+        [0, 3],
+        [1, 4],
+        [2, 5],
+        [2, 6],
+        [3, 6],
+        [4, 6],
+        [4, 7],
+        [5, 8],
+        [6, 8],
+        [6, 9],
+        [7, 9],
+      ];
+      const route = [0, 2, 6, 8],
+        filters = ['All', 'Frontier', 'Due Review', 'Misconceptions'];
+      const positions = [
+        [12, 28],
+        [12, 68],
+        [37, 15],
+        [37, 47],
+        [37, 79],
+        [63, 15],
+        [63, 47],
+        [63, 79],
+        [88, 28],
+        [88, 68],
+      ];
+      let domain = 0,
+        filter = 0,
+        active = -1;
+      const concepts = () => stoas[domain],
+        uncertain = (i) => [5, 8].includes(i);
+      function state(i) {
+        return i === 5
+          ? 'Inferred'
+          : i === 8
+            ? 'Provisional'
+            : concepts()[i][2] < 75
+              ? 'Due review'
+              : 'Verified';
+      }
+      function matches(i) {
+        const c = concepts()[i];
+        return (
+          filter === 0 ||
+          (filter === 1 && route.includes(i)) ||
+          (filter === 2 && c[2] < 75) ||
+          (filter === 3 && !!c[8])
+        );
+      }
+      function ring(i) {
+        const c = concepts()[i],
+          dash = uncertain(i) ? 'stroke-dasharray="3 3"' : '';
+        return (
+          '<svg class="medal" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="26" fill="var(--card)" stroke="currentColor" ' +
+          dash +
+          '/>' +
+          Array.from(
+            { length: 5 },
+            (_, n) =>
+              '<circle cx="36" cy="36" r="31" pathLength="100" transform="rotate(' +
+              (n * 72 - 90) +
+              ' 36 36)" stroke="' +
+              (n < c[1] ? 'currentColor' : 'var(--border)') +
+              '" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="16.7 83.3"/>',
+          ).join('') +
+          '<path d="' +
+          (domain ? mathGlyphs : glyphs)[i] +
+          '" transform="translate(24 24)" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.65"/>' +
+          (c[8]
+            ? '<circle cx="56" cy="12" r="9" fill="var(--accent)" stroke="var(--card)" stroke-width="2"/><path d="m58 6-5 6h6l-5 6" stroke="var(--card)" stroke-width="1.6" fill="none"/>'
+            : '') +
+          '</svg>'
+        );
+      }
+      function map() {
+        const list = concepts();
+        $('goal').textContent = list[8][0] + ' · 4/5';
+        $('filters').innerHTML = filters
+          .map(
+            (f, n) =>
+              '<button class="chip" aria-pressed="' +
+              (filter === n) +
+              '" data-i="' +
+              n +
+              '">' +
+              f +
+              '</button>',
+          )
+          .join('');
+        $('nodes').innerHTML = list
+          .map((c, i) => {
+            const cls = [
+              uncertain(i) ? 'ghost' : '',
+              c[2] < 75 ? 'due' : '',
+              matches(i) ? '' : 'dim',
+              i === 8 ? 'goal' : '',
+            ].join(' ');
+            return (
+              '<button data-i="' +
+              i +
+              '" class="concept ' +
+              cls +
+              '" aria-label="' +
+              c[0] +
+              ', ' +
+              state(i) +
+              ', ' +
+              c[1] +
+              ' of 5' +
+              (c[8] ? ', misconception' : '') +
+              '">' +
+              ring(i) +
+              '<span class="label">' +
+              c[0] +
+              '</span>' +
+              (c[2] < 75 ? '<span class="retrieval mono">R: ' + c[2] + '%</span>' : '') +
+              '</button>'
+            );
+          })
+          .join('');
+        drawEdges();
+      }
+      function drawEdges() {
+        const board = $('board'),
+          w = board.clientWidth,
+          h = board.clientHeight,
+          phone = matchMedia('(max-width:630px)').matches;
+        const points = positions.map(([x, y]) => [
+          phone ? (y * w) / 100 : (x * w) / 100,
+          phone ? (x * h) / 100 : (y * h) / 100,
+        ]);
+        let svg =
+          '<defs>' +
+          ['line', 'accent']
+            .map(
+              (key, n) =>
+                '<marker id="arrow' +
+                n +
+                '" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 8 4 0 8Z" fill="var(--' +
+                key +
+                ')"/></marker>',
+            )
+            .join('') +
+          '</defs>';
+        [...$('nodes').children].forEach((el, i) => {
+          el.style.left = points[i][0] + 'px';
+          el.style.top = points[i][1] + 'px';
+        });
+        const r = $('nodes').firstElementChild.offsetWidth / 2;
+        for (const [i, j] of edges) {
+          let [x, y] = points[i],
+            [a, b] = points[j],
+            hot = route.includes(i) && route.includes(j);
+          if (phone) {
+            y += r + 23;
+            b -= r + 5;
+          } else {
+            x += r;
+            a -= r + 4;
+          }
+          const midX = (a + x) / 2,
+            midY = (y + b) / 2;
+          const curve = phone
+            ? 'C' + x + ' ' + midY + ' ' + a + ' ' + midY + ' ' + a + ' ' + b
+            : 'C' + midX + ' ' + y + ' ' + midX + ' ' + b + ' ' + a + ' ' + b;
+          svg +=
+            '<path fill="none" stroke="var(--' +
+            (hot ? 'accent' : 'line') +
+            ')" d="M' +
+            x +
+            ' ' +
+            y +
+            curve +
+            '" stroke-width="' +
+            (hot ? 2 : 1.3) +
+            '" opacity="' +
+            (filter && !matches(i) && !matches(j) ? 0.15 : hot ? 1 : 0.7) +
+            '" marker-end="url(#arrow' +
+            Number(hot) +
+            ')"/>';
+        }
+        $('edges').innerHTML = svg;
+      }
+      function closePanel(refocus = true) {
+        if (active >= 0) {
+          const n = $('nodes').children[active];
+          n.classList.remove('selected');
+          if (refocus) n.focus({ preventScroll: true });
+        }
+        active = -1;
+        $('drawer').hidden = true;
+      }
+      function inspect(i) {
+        closePanel(false);
+        active = i;
+        const c = concepts()[i],
+          d = $('drawer'),
+          el = $('nodes').children[i];
+        el.classList.add('selected');
+        d.classList.toggle('left', positions[i][0] > 50);
+        $('name').textContent = c[0];
+        $('status').textContent = state(i) + ' · ' + c[1] + '/5';
+        $('levels').innerHTML = ticks(c[1]);
+        $('claim').hidden = !c[8];
+        $('claim').textContent = c[8] ? '“' + c[8] + '” ' + c[9] : '';
+        $('ledger').innerHTML = '<li>' + c[4] + '</li><li>' + c[5] + '</li>';
+        $('analogy').textContent = c[6];
+        $('ask').hidden = false;
+        $('probe').hidden = true;
+        $('memory').textContent = (uncertain(i) ? 'est. ' : '') + 'S: ' + c[3] + 'd · R: ' + c[2] + '%';
+        // The right edge is twice the elapsed review interval, so today sits at midpoint.
+        const elapsed = 9 * c[3] * (100 / c[2] - 1),
+          Y = (t) => 5 + 88 * (1 - 1 / (1 + t / (9 * c[3]))),
+          tone = c[2] < 75 ? 'accent' : 'sage';
+        let path = Array.from(
+          { length: 61 },
+          (_, j) => (j ? 'L' : 'M') + (5 + 4.4 * j) + ' ' + Y((j * elapsed) / 30),
+        ).join('');
+        $('curve').innerHTML =
+          '<path d="M5 27H269" stroke="var(--line)" stroke-dasharray="3 4"/><path d="' +
+          path +
+          '" fill="none" stroke="var(--' +
+          tone +
+          ')" stroke-width="2"/><path d="M137 3V47" stroke="var(--line)" stroke-dasharray="2 3"/><circle cx="137" cy="' +
+          Y(elapsed) +
+          '" r="4" fill="var(--' +
+          tone +
+          ')"/>';
+        $('elapsed').textContent = elapsed.toFixed(1) + 'd ago';
+        $('ahead').textContent = '+' + elapsed.toFixed(1) + 'd';
+        d.hidden = false;
+        $('close').focus({ preventScroll: true });
+        if (innerWidth < 620) d.scrollIntoView({ block: 'nearest' });
+      }
+      $('ask').onclick = () => {
+        $('probe').textContent = concepts()[active][7];
+        $('probe').hidden = false;
+        $('ask').hidden = true;
+      };
+      $('nodes').onclick = (e) => {
+        const b = e.target.closest('button');
+        if (b) inspect(+b.dataset.i);
+      };
+      $('filters').onclick = (e) => {
+        if (!e.target.matches('button')) return;
+        closePanel(false);
+        filter = +e.target.dataset.i;
+        map();
+        $('filters').children[filter].focus({ preventScroll: true });
+      };
+      $('domain').onchange = (e) => {
+        closePanel(false);
+        filter = 0;
+        domain = e.target.selectedIndex;
+        map();
+      };
+      $('close').onclick = () => closePanel();
+      $('board').onclick = (e) => {
+        if (!e.target.closest('button,aside')) closePanel(false);
+      };
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closePanel();
+      });
+      map();
+      new ResizeObserver(drawEdges).observe($('board'));
+    </script>
+  </body>
+</html>

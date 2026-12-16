@@ -1,0 +1,12 @@
+{
+  "name": "@agora/brain-core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Deterministic epistemic engine: ledger, FSRS-5, mastery gates, DAG and ontology",
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "build": "tsc -b tsconfig.build.json"
+  },
+  "dependencies": { "@agora/contracts": "workspace:*" }
+}

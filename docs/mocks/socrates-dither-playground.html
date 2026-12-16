@@ -1,0 +1,1359 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>Portrait laboratory · Agorá</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f6f4ed;
+        --fg: #292b26;
+        --card: #fffef9;
+        --muted: #68695f;
+        --quiet: #eceae1;
+        --border: #d9d7cc;
+        --line: #afafa1;
+        --accent: #a74527;
+        --warm: #f6e8dc;
+        --sage: #396c5a;
+        --leaf: #e3eee5;
+        --theatre: #222923;
+        --stone: 245 233 205;
+        --etch: 28 33 29;
+        --chalk: #e5ddc9;
+        --draft: #606456;
+        --shadow: 49 43 29;
+        --key:
+          inset 0 1px 0 rgb(255 255 255/0.18), 0 1px 2px rgb(var(--shadow)/0.07),
+          0 2px 5px rgb(var(--shadow)/0.03);
+        --stage:
+          0 1px 2px rgb(var(--shadow)/0.05), 0 5px 13px -5px rgb(var(--shadow)/0.11),
+          0 17px 32px -16px rgb(var(--shadow)/0.12);
+        --drawer: 0 2px 6px rgb(var(--shadow)/0.08), 0 16px 42px -8px rgb(var(--shadow)/0.21);
+        --serif: 'Newsreader', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
+        --font-sans: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+        --font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+        --radius: 16px;
+        --ease: cubic-bezier(0.2, 0.75, 0.22, 1);
+      }
+      [data-theme='dark'] {
+        color-scheme: dark;
+        --bg: #191d1b;
+        --fg: #f3eedf;
+        --card: #222723;
+        --muted: #b7b8ac;
+        --quiet: #2c322d;
+        --border: #41483f;
+        --line: #777e72;
+        --accent: #fa9f78;
+        --warm: #432e24;
+        --sage: #95ceaf;
+        --leaf: #263d32;
+        --theatre: #101512;
+        --stone: 221 225 202;
+        --etch: 17 22 20;
+        --draft: #49544b;
+        --shadow: 0 0 0;
+        --chalk: #dce0cb;
+        --key: inset 0 1px 0 rgb(255 255 255/0.05), 0 1px 3px rgb(var(--shadow)/0.19);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font: 14px/1.5 var(--font-sans);
+        color: var(--fg);
+        -webkit-font-smoothing: antialiased;
+      }
+      header,
+      main {
+        background: var(--bg);
+        color: var(--fg);
+      }
+      header {
+        border-bottom: 1px solid var(--border);
+      }
+      .wrap,
+      .bar {
+        width: min(1120px, 92%);
+        margin: auto;
+      }
+      .bar,
+      .row,
+      .cluster,
+      .brand,
+      button,
+      .key,
+      .chip {
+        display: flex;
+        align-items: center;
+      }
+      .bar {
+        min-height: 68px;
+        gap: 20px;
+      }
+      .brand {
+        font: 31px/1 var(--serif);
+        letter-spacing: -1.6px;
+        gap: 9px;
+      }
+      .brand svg {
+        color: var(--accent);
+        width: 31px;
+        height: 33px;
+      }
+      .crumb {
+        border-left: 1px solid var(--border);
+        padding-left: 20px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .crumb b {
+        font-weight: 500;
+        color: var(--fg);
+      }
+      .crumb i {
+        font-style: normal;
+        color: var(--line);
+        padding: 0 8px;
+      }
+      .grow {
+        flex: 1;
+      }
+      .row {
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .cluster {
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .stack {
+        display: grid;
+        gap: 16px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+        font-weight: 400;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: var(--serif);
+        line-height: 1.08;
+        letter-spacing: -0.04em;
+      }
+      h1 {
+        font-size: clamp(35px, 4.4vw, 52px);
+      }
+      h2 {
+        font-size: 28px;
+      }
+      h3 {
+        font-size: 21px;
+        letter-spacing: -0.02em;
+      }
+      p {
+        line-height: 1.5;
+        max-width: 66ch;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      button,
+      select {
+        cursor: pointer;
+      }
+      button {
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        min-height: 36px;
+        justify-content: center;
+        padding: 6px 12px;
+        gap: 8px;
+        font-size: 13px;
+        font-weight: 500;
+        transition:
+          background 0.18s,
+          color 0.18s,
+          box-shadow 0.18s,
+          transform 0.18s var(--ease);
+      }
+      button:hover {
+        background: var(--quiet);
+      }
+      button:active:enabled {
+        transform: translateY(1px);
+      }
+      button:disabled {
+        cursor: default;
+        opacity: 0.47;
+      }
+      button:focus-visible,
+      select:focus-visible,
+      input:focus-visible,
+      [tabindex]:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+      }
+      button svg,
+      .icon {
+        width: 17px;
+        height: 17px;
+        flex-shrink: 0;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .square {
+        padding: 6px;
+        width: 36px;
+      }
+      .key,
+      select {
+        border: 1px solid var(--border);
+        background: var(--card);
+        box-shadow: var(--key);
+      }
+      .primary,
+      .primary:hover {
+        background: var(--fg);
+        color: var(--bg);
+        box-shadow: var(--key);
+      }
+      .primary:hover {
+        opacity: 0.91;
+      }
+      .chip {
+        border-radius: 24px;
+        min-height: 34px;
+        color: var(--muted);
+      }
+      .chip[aria-pressed='true'] {
+        background: var(--fg);
+        color: var(--bg);
+      }
+      .sheet {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--stage);
+      }
+      .mono,
+      output {
+        font: 12px/1.5 var(--font-mono);
+        font-variant-numeric: tabular-nums;
+      }
+      .kicker {
+        font: 500 11px/1.5 var(--font-mono);
+        letter-spacing: 0.105em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .rust {
+        color: var(--accent);
+      }
+      .sage {
+        color: var(--sage);
+      }
+      .small {
+        font-size: 12px;
+      }
+      .intro {
+        padding: 32px 0 24px;
+        display: flex;
+        align-items: end;
+        gap: 14px;
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      .intro .kicker {
+        margin-bottom: 6px;
+        color: var(--accent);
+      }
+      .wrap {
+        padding-bottom: 40px;
+      }
+      .rule {
+        height: 1px;
+        background: var(--border);
+      }
+      .ticks {
+        display: flex;
+        gap: 4px;
+      }
+      .ticks i {
+        display: block;
+        flex: 1;
+        height: 6px;
+        background: var(--border);
+        border-radius: 2px;
+      }
+      .ticks .on {
+        background: var(--sage);
+      }
+      .theatre {
+        position: relative;
+        background: var(--theatre);
+        color: var(--chalk);
+        isolation: isolate;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+      }
+      .theatre canvas {
+        display: block;
+        max-width: 100%;
+        object-fit: contain;
+        image-rendering: pixelated;
+        position: relative;
+        z-index: 1;
+      }
+      .draft {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        fill: none;
+        stroke: var(--draft);
+        stroke-width: 0.8;
+        pointer-events: none;
+      }
+      .plate {
+        position: absolute;
+        inset: 16px;
+        pointer-events: none;
+        z-index: 2;
+        border: 1px solid color-mix(in srgb, var(--draft) 60%, transparent);
+      }
+      .plate:before,
+      .plate:after {
+        content: '';
+        position: absolute;
+        width: 9px;
+        height: 9px;
+        border: solid var(--chalk);
+        opacity: 0.7;
+      }
+      .plate:before {
+        top: -1px;
+        left: -1px;
+        border-width: 1px 0 0 1px;
+      }
+      .plate:after {
+        bottom: -1px;
+        right: -1px;
+        border-width: 0 1px 1px 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .slide {
+        animation: enter 0.26s var(--ease);
+      }
+      @keyframes enter {
+        from {
+          opacity: 0;
+          transform: translateX(12px);
+        }
+      }
+      @media (max-width: 800px) {
+        .wrap,
+        .bar {
+          width: 94%;
+        }
+        .bar {
+          gap: 12px;
+        }
+        .crumb {
+          padding-left: 12px;
+        }
+        .intro {
+          padding: 24px 0 20px;
+        }
+        .wrap {
+          padding-bottom: 28px;
+        }
+      }
+      @media (max-width: 580px) {
+        .wrap,
+        .bar {
+          width: 92%;
+        }
+        .brand {
+          font-size: 27px;
+          gap: 5px;
+        }
+        .brand svg {
+          width: 26px;
+        }
+        .bar {
+          gap: 6px;
+          min-height: 60px;
+        }
+        .crumb {
+          font-size: 12px;
+          padding-left: 9px;
+          margin-left: 4px;
+        }
+        .optional {
+          display: none;
+        }
+        button {
+          min-height: 40px;
+        }
+        .chip {
+          min-height: 38px;
+          padding: 6px 10px;
+        }
+        .intro {
+          padding: 21px 0 18px;
+        }
+        .kicker {
+          font-size: 10px;
+        }
+        h1 {
+          font-size: 33px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *:before,
+        *:after {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+    <style>
+      .lab {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) clamp(270px, 31%, 350px);
+        overflow: hidden;
+      }
+      .controls {
+        padding: 20px 24px;
+        display: grid;
+        align-content: center;
+        gap: 14px;
+      }
+      .controls label {
+        display: block;
+        font-size: 13px;
+      }
+      select {
+        display: block;
+        appearance: none;
+        padding: 8px 32px 8px 11px;
+        width: 100%;
+        border-radius: 7px;
+        min-height: 37px;
+        background-image:
+          linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+          linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+        background-position:
+          calc(100% - 16px) 50%,
+          calc(100% - 12px) 50%;
+        background-repeat: no-repeat;
+        background-size: 4px 4px;
+        margin-top: 5px;
+      }
+      input[type='range'] {
+        display: block;
+        width: 100%;
+        cursor: pointer;
+        margin: 6px 0 0;
+        height: 18px;
+        appearance: none;
+        background: linear-gradient(to right, var(--accent) var(--pct), var(--border) var(--pct)) center/100%
+          3px no-repeat;
+      }
+      input::-webkit-slider-thumb {
+        appearance: none;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: var(--card);
+        border: 2px solid var(--accent);
+        box-shadow: var(--key);
+      }
+      input::-moz-range-thumb {
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        background: var(--card);
+        border: 2px solid var(--accent);
+      }
+      .controls output {
+        color: var(--accent);
+      }
+      .controls .row button {
+        min-height: 28px;
+        font-size: 12px;
+        padding: 3px 6px;
+      }
+      .theatre canvas {
+        width: 100%;
+        height: 421px;
+      }
+      .theatre .mono {
+        position: absolute;
+        bottom: 26px;
+        left: 28px;
+        color: var(--chalk);
+        font-size: 10px;
+        letter-spacing: 0.08em;
+        z-index: 3;
+        pointer-events: none;
+      }
+      .theatre .draft {
+        max-width: 550px;
+      }
+      .controls h2 {
+        font-size: 24px;
+      }
+      .specimen {
+        display: grid;
+        grid-template-columns: 1.38fr 1fr 1fr;
+        gap: 24px;
+        border-top: 1px solid var(--border);
+        padding-top: 18px;
+        margin-top: 24px;
+      }
+      .specimen > div + div {
+        border-left: 1px solid var(--border);
+        padding-left: 24px;
+      }
+      .specimen p {
+        font: 22px/1.5 var(--serif);
+        margin: 11px 0 9px;
+        letter-spacing: -0.02em;
+      }
+      .specimen .kicker {
+        margin-bottom: 14px;
+      }
+      .scale {
+        display: flex;
+        justify-content: space-between;
+        gap: 4px;
+      }
+      .scale span {
+        display: grid;
+        gap: 5px;
+        justify-items: center;
+      }
+      .scale svg {
+        width: 29px;
+        height: 29px;
+        transform: rotate(-90deg);
+      }
+      .facets {
+        font-size: 12px;
+        margin-top: 13px;
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .swatches {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .swatches i {
+        display: block;
+        width: 28px;
+        height: 28px;
+        border: 1px solid var(--border);
+        border-radius: 50%;
+      }
+      .elev {
+        display: flex;
+        gap: 10px;
+        margin-top: 17px;
+      }
+      .elev span {
+        flex: 1;
+        background: var(--card);
+        padding: 8px 3px;
+        text-align: center;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        font-size: 11px;
+      }
+      @media (max-width: 900px) {
+        .controls {
+          padding: 18px;
+          gap: 14px;
+        }
+        .specimen {
+          gap: 13px;
+          grid-template-columns: 1.1fr 1fr 0.98fr;
+        }
+        .specimen > div + div {
+          padding-left: 13px;
+        }
+        .specimen p {
+          font-size: 18px;
+        }
+        .scale svg {
+          width: 24px;
+          height: 24px;
+        }
+        .elev {
+          gap: 5px;
+        }
+        .swatches i {
+          width: 24px;
+          height: 24px;
+        }
+        .theatre canvas {
+          max-width: 96%;
+        }
+        .theatre .mono {
+          font-size: 9px;
+          bottom: 22px;
+          left: 23px;
+        }
+        .facets {
+          font-size: 11px;
+        }
+      }
+      @media (max-width: 675px) {
+        .lab,
+        .specimen {
+          grid-template-columns: 1fr;
+        }
+        .theatre canvas {
+          height: 330px;
+        }
+        .theatre .mono {
+          display: none;
+        }
+        .controls {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 18px;
+        }
+        .controls > .row,
+        .controls > .rule {
+          grid-column: 1/-1;
+        }
+        .specimen > div + div {
+          border: 0;
+          padding: 0;
+        }
+        .specimen {
+          gap: 25px;
+        }
+        .scale {
+          justify-content: flex-start;
+          gap: 14px;
+        }
+        .specimen p {
+          font-size: 21px;
+        }
+        .intro .key {
+          font-size: 12px;
+        }
+        .controls select {
+          font-size: 12px;
+          padding-left: 7px;
+        }
+        .theatre .draft {
+          height: 100%;
+        }
+      }
+      @media (max-width: 400px) {
+        .intro {
+          gap: 8px;
+        }
+        .intro h1 {
+          font-size: 29px;
+        }
+        .intro .key {
+          padding: 6px 8px;
+        }
+        .controls {
+          padding: 16px 12px;
+          gap: 14px 10px;
+        }
+        .controls .row {
+          gap: 3px;
+        }
+        .controls label {
+          font-size: 12px;
+        }
+      }
+      .wrap {
+        padding-bottom: 28px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <div class="brand">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 36 38"
+            fill="none"
+            stroke="currentColor"
+            stroke-linejoin="round"
+            stroke-width="1.7"
+          >
+            <path d="M2 5Q12 7 18 3Q24 7 34 5L31 13Q35 29 18 35Q1 29 5 13Z" />
+            <path d="M4 9Q13 8 18 16Q23 8 32 9M15 20L18 25L21 20M11 25L12 30M18 28V33M25 25L24 30" />
+            <circle cx="11.5" cy="15.5" r="5" />
+            <circle cx="24.5" cy="15.5" r="5" />
+            <g fill="currentColor">
+              <circle cx="11.5" cy="15.5" r="1.4" />
+              <circle cx="24.5" cy="15.5" r="1.4" />
+            </g></svg
+          >Agorá
+        </div>
+        <div class="crumb">
+          <span class="optional">Design system<i>/</i></span
+          ><b>Portrait lab</b>
+        </div>
+        <div class="grow"></div>
+        <button
+          id="theme"
+          class="square"
+          aria-label="Switch to Nocturnal Symposium"
+          title="Nocturnal Symposium"
+        >
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+    <main>
+      <div class="wrap">
+        <div class="intro">
+          <div>
+            <div class="kicker">Material studies &nbsp; / &nbsp; 01</div>
+            <h1>Socrates in relief</h1>
+          </div>
+          <button class="key" id="random">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+              <path
+                d="M3 6h3c5 0 6 12 11 12h4m-3-3 3 3-3 3M3 18h3c1.8 0 3-1.5 4-3m4-6c1-1.5 2-3 4-3h3m-3-3 3 3-3 3"
+              />
+            </svg>
+            Randomize
+          </button>
+        </div>
+        <section class="sheet lab">
+          <div class="theatre">
+            <svg class="draft" aria-hidden="true" viewBox="0 0 500 450" preserveAspectRatio="xMidYMid slice">
+              <circle cx="250" cy="210" r="157" />
+              <circle cx="250" cy="210" r="169" stroke-dasharray="1 5" stroke-width="5" />
+              <circle cx="250" cy="210" r="189" stroke-dasharray="2 5" />
+              <path d="M250 0V450M0 210H500" opacity=".6" stroke-dasharray="3 6" />
+              <path d="M53 210h16m-8-8v16M431 210h16m-8-8v16M250 14v15m-8-8h16" />
+            </svg>
+            <div class="plate"></div>
+            <canvas
+              id="bust"
+              role="img"
+              aria-label="Dithered marble bust of Socrates in three-quarter profile"
+            ></canvas
+            ><span class="mono" id="caption"></span>
+          </div>
+          <div class="controls">
+            <div class="row">
+              <h2>Rendering</h2>
+              <button id="reset" class="muted">
+                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M4 4v6h6M4 10a8 8 0 1 1 1 7" />
+                </svg>
+                Reset
+              </button>
+            </div>
+            <label
+              >Dither algorithm<select id="mode">
+                <option>Bayer 4×4</option>
+                <option>Bayer 8×8</option>
+                <option selected>Atkinson</option>
+                <option>Stipple Halftone</option>
+              </select></label
+            >
+            <label
+              >Cognitive state<select id="mood">
+                <option>Contemplative</option>
+                <option>Probing</option>
+                <option>Skeptical</option>
+                <option>Breakthrough</option>
+              </select></label
+            >
+            <div class="rule"></div>
+            <label
+              ><span class="row">Light angle<output id="angleVal" for="angle"></output></span
+              ><input aria-label="Light angle" id="angle" type="range" min="-180" max="180"
+            /></label>
+            <label
+              ><span class="row">Contrast<output id="contrastVal" for="contrast"></output></span
+              ><input aria-label="Contrast" id="contrast" type="range" min="60" max="180"
+            /></label>
+            <label
+              ><span class="row">Pixel scale<output id="pixelVal" for="pixel"></output></span
+              ><input aria-label="Pixel scale" id="pixel" type="range" min="1" max="5"
+            /></label>
+            <label
+              ><span class="row">Grain drift<output id="driftVal" for="drift"></output></span
+              ><input aria-label="Grain drift" id="drift" type="range" min="0" max="100"
+            /></label>
+          </div>
+        </section>
+        <section class="specimen">
+          <div>
+            <div class="kicker">Editorial measure</div>
+            <p>“What would change your mind about what you know?”</p>
+            <span class="mono muted">66ch &nbsp; / &nbsp; 150% leading</span>
+          </div>
+          <div>
+            <div class="kicker">Mastery & facets</div>
+            <div id="scale" class="scale mono"></div>
+            <div class="facets muted">Recall · Explain · Apply · Critique</div>
+          </div>
+          <div>
+            <div class="kicker">Palette & elevation</div>
+            <div class="swatches">
+              <i title="--bg" style="background: var(--bg)"></i
+              ><i title="--card" style="background: var(--card)"></i
+              ><i title="--border" style="background: var(--border)"></i
+              ><i title="--sage" style="background: var(--sage)"></i
+              ><i title="--accent" style="background: var(--accent)"></i
+              ><i title="--fg" style="background: var(--fg)"></i>
+            </div>
+            <div class="elev">
+              <span style="box-shadow: var(--key)">Key</span><span style="box-shadow: var(--stage)">Stage</span
+              ><span style="box-shadow: var(--drawer)">Drawer</span>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+    <script>
+      const $ = (id) => document.getElementById(id),
+        icon = (d, v = 24) =>
+          '<svg class="icon" aria-hidden="true" viewBox="0 0 ' + v + ' ' + v + '"><path d="' + d + '"/></svg>';
+      const moods = ['Contemplative', 'Probing', 'Skeptical', 'Breakthrough'];
+      const ticks = (n) =>
+        '<span class="ticks" aria-hidden="true">' +
+        Array.from({ length: 5 }, (_, i) => '<i class="' + (i < n ? 'on' : '') + '"></i>').join('') +
+        '</span>';
+      let portrait;
+      $('theme').onclick = () => {
+        const dark = document.documentElement.dataset.theme !== 'dark';
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        const name = dark ? 'Athenian Marble' : 'Nocturnal Symposium';
+        $('theme').title = name;
+        $('theme').setAttribute('aria-label', 'Switch to ' + name);
+        $('theme').innerHTML = icon(
+          dark
+            ? 'M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5'
+            : 'M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z',
+        );
+        portrait?.update({});
+      };
+      // Orthographic relief. All dimensions are in model space. A dense z-buffer
+      // keeps the visible surface of the cranium, locks, drapery and carved features.
+      function sculpture(canvas) {
+        const W = 420,
+          H = 450,
+          N = W * H,
+          ctx = canvas.getContext('2d'),
+          z = new Float32Array(N).fill(-500),
+          pigment = new Float32Array(N);
+        const { sin, cos, exp, sqrt, abs, max, min, PI } = Math,
+          clamp = (v, a = 0, b = 1) => max(a, min(b, v)),
+          G = (x) => exp(-x * x);
+        let seed = 4817;
+        function rand() {
+          seed = (seed * 16807) % 2147483647;
+          return seed / 2147483647;
+        }
+        function dot(x, y, d, v = 1, turn = 0.62) {
+          const xx = cos(turn) * x + sin(turn) * d,
+            zz = cos(turn) * d - sin(turn) * x;
+          const u = Math.round(212 + xx - 0.045 * (y - 178)),
+            w = Math.round(y + 0.045 * xx + 0.065 * zz);
+          if (w < 0 || w >= H || u < 0 || u >= W) return;
+          const i = w * W + u;
+          if (z[i] < zz) {
+            z[i] = zz;
+            pigment[i] = v;
+          }
+        }
+        function section(rows, y, k) {
+          let i = 0;
+          while (i < rows.length - 2 && y > rows[i + 1][0]) i++;
+          const a = rows[i],
+            b = rows[i + 1],
+            c = rows[max(0, i - 1)],
+            d = rows[min(rows.length - 1, i + 2)];
+          const h = b[0] - a[0],
+            q = (y - a[0]) / h;
+          return (
+            (1 - q) * (1 - q) * ((1 + 2 * q) * a[k] + (q * h * (b[k] - c[k])) / (b[0] - c[0])) +
+            q * q * ((3 - 2 * q) * b[k] + ((q - 1) * h * (d[k] - a[k])) / (d[0] - a[0]))
+          );
+        }
+        const head = [
+          [17, 1, 1, -8],
+          [20, 26, 30, -8],
+          [30, 48, 57, -8],
+          [52, 73, 81, -7],
+          [87, 86, 92, -5],
+          [113, 85, 92, -4],
+          [135, 82, 87, -4],
+          [161, 83, 88, -2],
+          [190, 79, 85, 2],
+          [220, 72, 82, 5],
+          [246, 56, 66, 12],
+          [262, 24, 41, 24],
+          [266, 1, 1, 20],
+        ];
+        for (let y = 17; y < 266; y += 0.46) {
+          const rx = section(head, y, 1),
+            rz = section(head, y, 2),
+            offset = section(head, y, 3);
+          for (let a = -PI; a < 2.1; a += 0.005) {
+            const x = rx * sin(a),
+              u = abs(x),
+              f = cos(a);
+            let d = offset + rz * f,
+              v = 1;
+            if (f > 0 && y > 47) {
+              const bump = (cx, cy, w, h) => G((u - cx) / w) * G((y - cy) / h);
+              // temples, zygomatic arch, hollow of the cheek, muzzle
+              d +=
+                clamp(f * 3) *
+                (9 * bump(46, 153, 24, 18) -
+                  6 * bump(61, 183, 12, 21) +
+                  8 * bump(23, 193, 26, 23) -
+                  5 * bump(73, 119, 14, 18));
+              const r = u - 33,
+                k = y - 134 + 0.07 * r - 1.1 * sin(r * 0.16);
+              const lid = clamp(1 - (r / 19) ** 2),
+                t = k + 5 * lid,
+                b = k - 4 * lid;
+              d += (-13 * G(k / 17) + 11 * G((k + 15 + 3 * sin((u - 19) / 12)) / 8)) * G(r / 25);
+              d += 5 * bump(13, 115, 10, 12) + 4 * bump(58, 117, 14, 11);
+              if (abs(r) < 30 && abs(k) < 26) {
+                d +=
+                  7 * G(r / 16) * G(k / 10) +
+                  G(r / 19) *
+                    (4 * G((t + 1) / 2.4) - 2 * G((t + 5) / 1.7) + 3 * G((b - 1) / 2.3) - 2 * G((b - 7) / 2));
+                v *= 1 - 0.4 * G(r / 20) * G((t - 1) / 1.3) - 0.23 * G((k + 5) / 10) * G(r / 22);
+                d -= 1.2 * G((k - 13 + abs(r) * 0.18) / 1.6) * G(r / 15);
+              }
+              // Root of the nose and the broad, turned-up tip
+              d +=
+                13 * G(u / 10) * G((y - 129) / 22) +
+                28 * G(u / 12) * G((y - 155) / 23) +
+                29 * bump(0, 169, 15, 10) +
+                18 * bump(15, 173, 8, 8);
+              d -= 7 * bump(13, 178, 5, 3) + 3 * bump(22, 173, 2, 7);
+              v *= 1 - 0.8 * bump(13, 178, 6, 3);
+              const fold = u - 22 - (y - 175) * 0.56;
+              d -= 3.1 * G(fold / 2.1) * G((y - 190) / 18);
+              d += 2 * bump(5, 190, 3, 8);
+              const lip = y - 206 + 0.9 * cos(u / 5) - 0.13 * u;
+              d +=
+                G(u / 23) *
+                (11 * G((lip + 4) / 4) + 17 * G((lip - 5) / 5) - 3 * G(lip / 1.5) - 2 * G((lip - 13) / 3));
+              v *= 1 - 0.74 * G(u / 24) * G(lip / 1.7);
+              d += 9 * bump(0, 231, 25, 14);
+              // forehead and glabellar furrows
+              for (const yy of [82, 92, 100])
+                d -= 1.45 * G((y - yy + 0.002 * u * u + 1.4 * sin(x / 9)) / 1.45) * G(u / 44);
+              d -= 2.4 * G((u - 6 + 0.27 * (y - 105)) / 2.1) * G((y - 108) / 11);
+            }
+            dot(x, y, d, v);
+          }
+        }
+        // Oval chisel strokes with an optional helical flute.
+        function ball(x, y, d, r, v, turn = 0.62, ratio = 1) {
+          const center = 212 + cos(turn) * x + sin(turn) * d - 0.045 * (y - 178),
+            depth = cos(turn) * d - sin(turn) * x,
+            row = y + 0.045 * (center - 212) + 0.065 * depth;
+          for (let j = max(0, Math.ceil(row - r * ratio)); j <= min(H - 1, row + r * ratio); j++) {
+            const span = sqrt(max(0, r * r - ((j - row) / ratio) ** 2));
+            for (let l = max(0, Math.ceil(center - span)); l <= min(W - 1, center + span); l++) {
+              const i = j * W + l,
+                h = depth + sqrt(max(0, span * span - (l - center) ** 2));
+              if (h > z[i]) {
+                z[i] = h;
+                pigment[i] = v;
+              }
+            }
+          }
+        }
+        function lock(fn, r, tone = 0.94) {
+          const path = [];
+          for (let j = 0; j <= 58; j++) {
+            const t = j / 58,
+              p = fn(t),
+              w = r * (0.32 + 0.68 * sin(PI * (0.14 + 0.86 * t)) ** 0.48);
+            path.push([...p, w]);
+            ball(...p, w, tone);
+          }
+          for (let j = 1; j < 58; j++) {
+            let [x, y, d, w] = path[j],
+              dx = path[j + 1][0] - path[j - 1][0],
+              dy = path[j + 1][1] - path[j - 1][1],
+              len = Math.hypot(dx, dy) || 1;
+            for (let h of [-0.54, 0, 0.54]) {
+              const b = w * (h + 0.09 * sin(j / 11));
+              ball(
+                x + (dy / len) * b,
+                y - (dx / len) * b,
+                d + sqrt(max(0, w * w - b * b)) - 0.7,
+                w * 0.19,
+                tone,
+              );
+            }
+          }
+        }
+        for (const s of [-1, 1]) {
+          // Pinna with a continuous raised helix
+          ball(s * 86, 150, -3, 14, 0.72, 0.62, 1.8);
+          for (let a = 0; a < 6.3; a += 0.04)
+            ball(s * (87 + 11 * cos(a)), 149 + 23 * sin(a), 6 + 6 * cos(a), 4, 0.96);
+          lock((t) => [s * (84 + 6 * sin(5 * t)), 163 - t * 27, 11], 4);
+          // Bald pate encircled by a broken wreath of curls
+          for (let row = 0; row < 4; row++)
+            for (let j = 0; j < 10; j++) {
+              const a = 0.79 + j * 0.21 + rand() * 0.09 + row * 0.083,
+                y = 60 + row * 22 + rand() * 13 + 11 * cos(a * 3);
+              const r = section(head, y, 1) + 2,
+                jitter = rand() * 3,
+                swirl = 7 + rand() * 6;
+              if (y > 117 && abs(a - 1.57) < 0.34) continue;
+              lock(
+                (t) => {
+                  let k = a + 0.13 * cos(jitter + 5.9 * t) * (1 - 0.65 * t);
+                  return [
+                    s * r * sin(k),
+                    y + swirl * sin(jitter + 5.9 * t) * (1 - t * 0.55) + 9 * t,
+                    r * cos(k) + t * 7,
+                  ];
+                },
+                8 + rand() * 5,
+                0.85 + rand() * 0.14,
+              );
+            }
+          for (let j = 0; j < 13; j++)
+            ball(s * (74 + rand() * 13), 163 + j * 5, -27 + rand() * 19, 11 + rand() * 5, 0.83);
+        }
+        // Beard mass and interwoven, tapering S-curls
+        ball(0, 252, 42, 60, 0.68, 0.62, 0.93);
+        for (const s of [-1, 1]) {
+          for (let row = 0; row < 4; row++)
+            for (let j = 0; j < 6; j++) {
+              let a = (j + 0.3 + rand() * 0.4) * 0.22,
+                x = sin(a) * 76,
+                d = cos(a) * 89 + 7,
+                start = 224 + row * 15 - 71 * (a / 1.4) ** 1.4 + rand() * 8,
+                phase = rand() * 6,
+                scale = rand() * 4 + 5;
+              if (j < 3 && row === 0) continue;
+              lock(
+                (t) => {
+                  const p = 6.6 * t + phase,
+                    h = t > 0.54 ? (t - 0.54) * 9 : 0;
+                  return [
+                    s * (x * (1 - 0.14 * t) + scale * sin(p) + 5 * sin(h)),
+                    start + t * (31 + row * 4) + 8 * sin(h),
+                    d + row * 3 + 6 * sin(t * 3.5) + 5 * cos(p) + 6 * cos(h) - t * t * 8,
+                  ];
+                },
+                9 + rand() * 5,
+                0.82 + rand() * 0.15,
+              );
+            }
+          for (let j = 0; j < 4; j++)
+            lock(
+              (t) => [
+                s * (6 + j * 4 + 31 * t + 9 * sin(t * 3)),
+                186 + j * 2 + t * 37 - 6 * sin(5 * t),
+                97 + 7 * sin(t * 3) - 13 * t * t - j * 0.7,
+              ],
+              4.6,
+              0.96,
+            );
+        }
+        lock((t) => [3 * sin(7 * t), 225 + t * 43, 99 + 7 * sin(t * 4)], 9);
+        // Truncated herm, neck and himation folds
+        const body = [
+          [192, 51, 55],
+          [251, 62, 65],
+          [287, 72, 73],
+          [310, 103, 84],
+          [345, 171, 103],
+          [370, 186, 113],
+          [390, 170, 106],
+          [420, 103, 86],
+          [433, 78, 76],
+        ];
+        for (let y = 192; y < 433; y += 0.45) {
+          const rx = section(body, y, 1),
+            rz = section(body, y, 2);
+          for (let a = -2.4; a < 2.4; a += 0.003) {
+            const x = rx * sin(a),
+              q = y + 0.32 * x - 0.00135 * x * x + 9 * sin(0.024 * x + 0.009 * y),
+              f = cos(a);
+            let d = rz * f - 15 + 11 * G((abs(x) - 54 + (y - 290) * 0.49) / 14) * G((y - 306) / 57);
+            let v = 0.92;
+            if (q > 262) {
+              const u = clamp((q - 262) / 26);
+              d +=
+                u *
+                (11 +
+                  9 * sin(q * 0.125) +
+                  5 * sin(q * 0.245 + 1) +
+                  2 * sin(0.33 * q + x * 0.013) +
+                  6 * cos(x * 0.045));
+              v += u * 0.06;
+            }
+            dot(x, y, d, v, -0.12);
+          }
+        }
+        // Smooth connected samples, then estimate normals and horizon occlusion.
+        for (let pass = 0; pass < 3; pass++) {
+          const tmp = z.slice();
+          for (let i = W; i < N - W; i++) {
+            let a = 0,
+              b = 0,
+              c = 0;
+            for (let k of [-W, -1, 0, 1, W]) {
+              if (tmp[i + k] > -400 && (tmp[i] < -400 || abs(tmp[i + k] - tmp[i]) < 9)) {
+                a += tmp[i + k];
+                b++;
+                c += pigment[i + k];
+              }
+            }
+            if (b >= 3) {
+              z[i] = a / b;
+              pigment[i] = c / b;
+            }
+          }
+        }
+        const nx = new Float32Array(N),
+          ny = nx.slice(),
+          nz = nx.slice(),
+          ao = nx.slice(),
+          noise = nx.slice();
+        for (let i = W; i < N - W; i++)
+          if (z[i] > -400) {
+            const slope = (k) => clamp(z[i] - z[i + k], -6, 6),
+              x = slope(1) - slope(-1),
+              y = slope(W) - slope(-W),
+              l = Math.hypot(x, y, 2);
+            nx[i] = x / l;
+            ny[i] = y / l;
+            nz[i] = 2 / l;
+            let occ = 0;
+            for (const k of [-1, 1, W, -W, W + 1, W - 1, -W + 1, -W - 1]) {
+              let peak = 0;
+              for (const j of [3, 7, 14, 29]) peak = max(peak, ((z[i + j * k] ?? -500) - z[i]) / j);
+              occ += Math.atan(peak);
+            }
+            ao[i] = pigment[i] * max(0.21, 1 - occ * 0.085);
+            noise[i] = rand() - 0.5;
+          }
+        const four = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5],
+          eight = Array.from(
+            { length: 64 },
+            (_, i) => four[(i & 3) + ((i >> 3) & 3) * 4] * 4 + [0, 2, 3, 1][((i >> 2) & 1) + (i >> 5) * 2],
+          );
+        const settings = { mode: 2, angle: 38, contrast: 119, pixel: 1, drift: 18, mood: 0 };
+        const poses = [
+            [0, 0, 1, 1],
+            [24, 0.04, 1.12, 1.6],
+            [-67, -0.03, 1.28, 1.25],
+            [10, 0.14, 0.94, 2.3],
+          ],
+          pose = poses[0].slice();
+        let tx = 0,
+          ty = 0,
+          px = 0,
+          py = 0,
+          last = -100,
+          time = 0,
+          dirty = true,
+          img,
+          light,
+          ink;
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+        function colors() {
+          const style = getComputedStyle(canvas),
+            rgb = (key) => style.getPropertyValue(key).trim().split(' ').map(Number);
+          light = rgb('--stone');
+          ink = rgb('--etch');
+          dirty = true;
+        }
+        colors();
+        canvas.onpointermove = (e) => {
+          let r = canvas.getBoundingClientRect();
+          tx = (e.clientX - r.left) / r.width - 0.5;
+          ty = (e.clientY - r.top) / r.height - 0.5;
+          dirty = true;
+        };
+        canvas.onpointerleave = () => {
+          tx = ty = 0;
+          dirty = true;
+        };
+        function render(now) {
+          requestAnimationFrame(render);
+          if (document.hidden || now - last < 40) return;
+          const delta = min(90, now - last),
+            ease = reduced.matches ? 1 : 1 - exp(-delta / 165),
+            s = settings;
+          if (!dirty && (reduced.matches || !s.drift || delta < 80)) return;
+          last = now;
+          px += (tx - px) * ease;
+          py += (ty - py) * ease;
+          let dist = abs(tx - px) + abs(ty - py);
+          pose.forEach((v, i) => {
+            const gap = poses[s.mood][i] - v;
+            dist += abs(gap);
+            pose[i] += gap * ease;
+          });
+          dirty = dist > 0.001;
+          if (!reduced.matches) time += delta * 0.000035 * s.drift * pose[3];
+          const angle = ((s.angle + pose[0] + px * 76 + sin(time) * 2) * PI) / 180,
+            lx = sin(angle) * 0.9,
+            ly = -cos(angle) * 0.9 + py * 0.6,
+            lz = 0.5,
+            p = s.pixel,
+            w = Math.floor(W / p),
+            h = Math.floor(H / p);
+          if (!img || w !== canvas.width) {
+            canvas.width = w;
+            canvas.height = h;
+            img = ctx.createImageData(w, h);
+          }
+          const rgba = img.data,
+            err = new Float32Array(w * h + 2 * w + 2),
+            drift = sin(time * 1.6);
+          for (let y = 0; y < h; y++)
+            for (let x = 0; x < w; x++) {
+              const i = ((y * p) | 0) * W + ((x * p) | 0),
+                j = y * w + x;
+              if (!nz[i]) {
+                rgba[4 * j + 3] = 0;
+                continue;
+              }
+              const key = nx[i] * lx + ny[i] * ly + nz[i] * lz,
+                rim = max(0, -nx[i] * 0.87 - ny[i] * 0.37 - nz[i] * 0.18);
+              let v = (0.22 + 0.87 * max(0, key) + rim * 0.57 + 0.055 * nz[i]) * ao[i] + pose[1];
+              v = clamp(((v - 0.45) * pose[2] * s.contrast) / 100 + 0.46 + noise[i] * (0.1 + 0.075 * drift));
+              let lit;
+              if (s.mode === 2) {
+                const value = v + err[j];
+                lit = value >= 0.5;
+                const spill = (value - Number(lit)) / 8;
+                if (x + 1 < w) err[j + 1] += spill;
+                if (x + 2 < w) err[j + 2] += spill;
+                if (x > 0) err[j + w - 1] += spill;
+                err[j + w] += spill;
+                if (x + 1 < w) err[j + w + 1] += spill;
+                err[j + 2 * w] += spill;
+              } else if (s.mode === 3) {
+                const a = (x % 4) - 1.5,
+                  b = (y % 4) - 1.5;
+                lit = v > (a * a + b * b + noise[i] * 0.9) / 5.5;
+              } else
+                lit =
+                  v >
+                  (s.mode === 1
+                    ? (eight[(x & 7) + 8 * (y & 7)] + 0.5) / 64
+                    : (four[(x & 3) + 4 * (y & 3)] + 0.5) / 16);
+              const col = lit ? light : ink;
+              rgba[4 * j] = col[0];
+              rgba[4 * j + 1] = col[1];
+              rgba[4 * j + 2] = col[2];
+              rgba[4 * j + 3] = 255;
+            }
+          ctx.putImageData(img, 0, 0);
+        }
+        render(performance.now());
+        return {
+          settings,
+          update(o) {
+            Object.assign(settings, o);
+            colors();
+          },
+        };
+      }
+      portrait = sculpture($('bust'));
+      const defaults = { ...portrait.settings };
+      function set(opts) {
+        portrait.update(opts);
+        for (const [key, value] of Object.entries(portrait.settings)) {
+          const el = $(key);
+          if (el.tagName === 'SELECT') el.selectedIndex = value;
+          else {
+            el.value = value;
+            el.style.setProperty('--pct', (100 * (value - el.min)) / (el.max - el.min) + '%');
+            $(key + 'Val').value = value + { angle: '°', contrast: '%', pixel: ' px', drift: '%' }[key];
+          }
+        }
+        $('caption').textContent = $('mode').value.toUpperCase() + '  /  ' + portrait.settings.pixel + ' PX';
+      }
+      for (const key of Object.keys(defaults)) {
+        const el = $(key);
+        el.oninput = () => set({ [key]: el.tagName === 'SELECT' ? el.selectedIndex : +el.value });
+      }
+      $('reset').onclick = () => set(defaults);
+      const int = (n) => Math.floor(Math.random() * n);
+      $('random').onclick = () =>
+        set({
+          mode: int(4),
+          mood: int(4),
+          angle: int(151) - 75,
+          contrast: 80 + int(76),
+          pixel: 1 + int(3),
+          drift: int(81),
+        });
+      $('scale').innerHTML = Array.from(
+        { length: 6 },
+        (_, n) =>
+          '<span><svg viewBox="0 0 32 32" aria-hidden="true">' +
+          Array.from(
+            { length: 5 },
+            (_, i) =>
+              '<circle cx="16" cy="16" r="13" pathLength="100" transform="rotate(' +
+              i * 72 +
+              ' 16 16)" stroke="var(--' +
+              (i < n ? 'sage' : 'border') +
+              ')" fill="none" stroke-width="3.5" stroke-dasharray="17.5 82.5"/>',
+          ).join('') +
+          '</svg>' +
+          n +
+          '</span>',
+      ).join('');
+      set(defaults);
+    </script>
+  </body>
+</html>

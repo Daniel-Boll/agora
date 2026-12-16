@@ -1,0 +1,22 @@
+node_modules/
+dist/
+*.tsbuildinfo
+coverage/
+.vitest/
+
+# Local learner data never belongs in the repo
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.local.json
+*.mcp-grants.json
+*.sock
+.agora/
+
+.env
+.env.*
+!.env.example
+.DS_Store

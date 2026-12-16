@@ -1,0 +1,12 @@
+{
+  "name": "@agora/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Zod schemas and types shared by the daemon, the web client and the Brain",
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "build": "tsc -b tsconfig.build.json"
+  },
+  "dependencies": { "zod": "^4.6.7" }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "@agora/daemon",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "start": "tsx src/main.ts",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc"
+  },
+  "dependencies": {
+    "@agora/brain-core": "workspace:*",
+    "@agora/brain-mcp": "workspace:*",
+    "@agora/contracts": "workspace:*",
+    "@agora/domain-blockchain": "workspace:*",
+    "@agora/provider-runtime": "workspace:*",
+    "@agora/stage-runtime": "workspace:*",
+    "@agora/tutor-engine": "workspace:*",
+    "@hono/node-server": "^1.19.6",
+    "hono": "^4.10.6",
+    "zod": "^4.3.6"
+  }
+}

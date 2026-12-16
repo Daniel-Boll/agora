@@ -1,0 +1,949 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>System Architecture · Agorá</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f6f4ed;
+        --fg: #292b26;
+        --card: #fffef9;
+        --muted: #68695f;
+        --quiet: #eceae1;
+        --border: #d9d7cc;
+        --line: #afafa1;
+        --accent: #a74527;
+        --warm: #f6e8dc;
+        --sage: #396c5a;
+        --leaf: #e3eee5;
+        --ink-pill: #222923;
+        --ink-pill-fg: #f6f4ed;
+        --shadow: 49 43 29;
+        --key:
+          inset 0 1px 0 rgb(255 255 255/0.18), 0 1px 2px rgb(var(--shadow)/0.07),
+          0 2px 5px rgb(var(--shadow)/0.03);
+        --stage:
+          0 1px 2px rgb(var(--shadow)/0.05), 0 5px 13px -5px rgb(var(--shadow)/0.11),
+          0 17px 32px -16px rgb(var(--shadow)/0.12);
+        --serif: 'Newsreader', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
+        --font-sans: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+        --font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+        --ease: cubic-bezier(0.2, 0.75, 0.22, 1);
+      }
+      [data-theme='dark'] {
+        color-scheme: dark;
+        --bg: #191d1b;
+        --fg: #f3eedf;
+        --card: #222723;
+        --muted: #b7b8ac;
+        --quiet: #2c322d;
+        --border: #41483f;
+        --line: #777e72;
+        --accent: #fa9f78;
+        --warm: #432e24;
+        --sage: #95ceaf;
+        --leaf: #263d32;
+        --ink-pill: #f3eedf;
+        --ink-pill-fg: #191d1b;
+        --shadow: 0 0 0;
+        --key: inset 0 1px 0 rgb(255 255 255/0.05), 0 1px 3px rgb(var(--shadow)/0.19);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font: 14px/1.5 var(--font-sans);
+        color: var(--fg);
+        -webkit-font-smoothing: antialiased;
+      }
+      header,
+      main {
+        background: var(--bg);
+        color: var(--fg);
+      }
+      header {
+        border-bottom: 1px solid var(--border);
+      }
+      .bar,
+      .wrap {
+        width: min(1040px, 94%);
+        margin: auto;
+      }
+      .bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 0;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .mark {
+        font: 21px/1 var(--serif);
+        letter-spacing: -0.01em;
+      }
+      .sep {
+        width: 1px;
+        height: 16px;
+        background: var(--border);
+      }
+      .crumb {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .crumb strong {
+        color: var(--fg);
+        font-weight: 500;
+      }
+      .controls {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+        border: 1px solid var(--border);
+        background: var(--card);
+        border-radius: 8px;
+        padding: 6px 10px;
+        box-shadow: var(--key);
+        transition: border-color 180ms var(--ease), background 180ms var(--ease), transform 180ms var(--ease);
+      }
+      button:hover {
+        border-color: var(--line);
+      }
+      button:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      main {
+        padding: 20px 0 28px;
+      }
+      .kicker {
+        font: 11px/1 var(--font-mono);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin: 0 0 6px;
+      }
+      .head-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+      h1 {
+        font: 400 32px/1.1 var(--serif);
+        margin: 0;
+        letter-spacing: -0.02em;
+      }
+      .tabs {
+        display: inline-flex;
+        background: var(--quiet);
+        padding: 3px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        gap: 2px;
+      }
+      .tab {
+        border: 0;
+        box-shadow: none;
+        background: transparent;
+        padding: 5px 11px;
+        border-radius: 7px;
+        font-size: 12.5px;
+        color: var(--muted);
+      }
+      .tab[aria-selected='true'] {
+        background: var(--card);
+        color: var(--fg);
+        box-shadow: var(--key);
+        font-weight: 500;
+      }
+      .stage {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        box-shadow: var(--stage);
+        overflow: hidden;
+      }
+      .stage-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--border);
+      }
+      .stage-title {
+        font: 12px/1.2 var(--font-mono);
+        color: var(--muted);
+      }
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        font: 11px/1 var(--font-mono);
+        color: var(--muted);
+      }
+      .leg {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+      }
+      .dot.sage {
+        background: var(--sage);
+      }
+      .dot.accent {
+        background: var(--accent);
+      }
+      .dot.muted {
+        border: 1.5px dashed var(--line);
+      }
+      .diagram-canvas {
+        background-image: radial-gradient(var(--border) 1px, transparent 1px);
+        background-size: 16px 16px;
+        padding: 16px;
+      }
+      /* Interactive Topology Grid */
+      .arch-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      .tier {
+        display: grid;
+        gap: 10px;
+      }
+      .tier-label {
+        font: 10.5px/1 var(--font-mono);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .tier-label::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: var(--border);
+      }
+      .nodes-2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .nodes-3 {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+      }
+      @media (max-width: 600px) {
+        .nodes-2,
+        .nodes-3 {
+          grid-template-columns: 1fr;
+        }
+      }
+      .node {
+        text-align: left;
+        padding: 12px 13px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: var(--card);
+        box-shadow: var(--key);
+        position: relative;
+        transition: border-color 180ms var(--ease), transform 180ms var(--ease), background 180ms var(--ease);
+      }
+      .node:hover {
+        transform: translateY(-1px);
+        border-color: var(--line);
+      }
+      .node[aria-pressed='true'] {
+        border-color: var(--accent);
+        background: var(--warm);
+      }
+      .node.verified {
+        border-left: 3px solid var(--sage);
+      }
+      .node.boundary {
+        border-left: 3px solid var(--accent);
+      }
+      .node.optional {
+        border-style: dashed;
+      }
+      .node-top {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 3px;
+        margin-bottom: 5px;
+      }
+      .node-tag {
+        order: -1;
+        font: 10px/1 var(--font-mono);
+        letter-spacing: 0.04em;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+      .node-name {
+        font: 500 13.5px/1.25 var(--font-sans);
+        color: var(--fg);
+      }
+      .node-sub {
+        font-size: 12px;
+        line-height: 1.4;
+        color: var(--muted);
+        margin: 0;
+      }
+      .flow-arrows {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 18px;
+        font: 11px/1.2 var(--font-mono);
+        color: var(--muted);
+        padding: 2px 0;
+        flex-wrap: wrap;
+      }
+      .flow-pill {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 3px 9px;
+      }
+      .flow-pill.firewall {
+        border-color: var(--accent);
+        color: var(--accent);
+        background: var(--warm);
+      }
+      /* Inspector */
+      .inspector {
+        border-top: 1px solid var(--border);
+        padding: 14px 16px 16px;
+        background: var(--card);
+      }
+      .insp-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+      .insp-title {
+        font: 400 20px/1.2 var(--serif);
+        margin: 0;
+      }
+      .insp-meta {
+        font: 11.5px/1 var(--font-mono);
+        color: var(--sage);
+      }
+      .insp-desc {
+        margin: 0 0 10px;
+        max-width: 66ch;
+        font-size: 13.5px;
+        color: var(--fg);
+      }
+      .insp-cols {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+      @media (max-width: 600px) {
+        .insp-cols {
+          grid-template-columns: 1fr;
+        }
+      }
+      .insp-box {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 10px 12px;
+      }
+      .insp-box h4 {
+        margin: 0 0 6px;
+        font: 10.5px/1 var(--font-mono);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .insp-box ul {
+        margin: 0;
+        padding-left: 16px;
+        font-size: 12.5px;
+        line-height: 1.45;
+      }
+      .insp-box li + li {
+        margin-top: 3px;
+      }
+      /* Turn Lifecycle View */
+      .pipeline {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+      }
+      @media (max-width: 640px) {
+        .pipeline {
+          grid-template-columns: 1fr;
+        }
+      }
+      .step-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 12px;
+        box-shadow: var(--key);
+      }
+      .step-card.commit {
+        border-color: var(--sage);
+        background: var(--leaf);
+      }
+      .step-card.async {
+        border-style: dashed;
+      }
+      .step-num {
+        font: 11px/1 var(--font-mono);
+        color: var(--accent);
+        margin-bottom: 4px;
+      }
+      .step-card.commit .step-num {
+        color: var(--sage);
+      }
+      .step-name {
+        font: 500 14px/1.25 var(--font-sans);
+        margin: 0 0 4px;
+      }
+      .step-body {
+        font-size: 12.5px;
+        line-height: 1.45;
+        color: var(--muted);
+        margin: 0;
+      }
+      .step-card.commit .step-body {
+        color: var(--fg);
+      }
+      .budget-bar {
+        margin-top: 12px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 12px;
+      }
+      .budget-top {
+        display: flex;
+        justify-content: space-between;
+        font: 11px/1.2 var(--font-mono);
+        color: var(--muted);
+        margin-bottom: 8px;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .meter {
+        display: flex;
+        height: 10px;
+        border-radius: 6px;
+        overflow: hidden;
+        background: var(--quiet);
+        gap: 2px;
+      }
+      .seg {
+        height: 100%;
+      }
+      /* Roadmap View */
+      .phases {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+      }
+      @media (max-width: 640px) {
+        .phases {
+          grid-template-columns: 1fr;
+        }
+      }
+      .phase-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 13px;
+        box-shadow: var(--key);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .phase-badge {
+        font: 10.5px/1 var(--font-mono);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--sage);
+      }
+      .phase-title {
+        font: 400 19px/1.15 var(--serif);
+        margin: 0;
+      }
+      .phase-owner {
+        font: 11px/1.2 var(--font-mono);
+        color: var(--accent);
+        background: var(--warm);
+        padding: 4px 8px;
+        border-radius: 6px;
+        align-self: flex-start;
+      }
+      .phase-list {
+        margin: 0;
+        padding-left: 16px;
+        font-size: 12.5px;
+        line-height: 1.45;
+        color: var(--muted);
+      }
+      .phase-list li + li {
+        margin-top: 4px;
+      }
+      .hidden {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <div class="brand">
+          <span class="mark">Agorá</span>
+          <span class="sep" aria-hidden="true"></span>
+          <span class="crumb">Architecture Blueprint · <strong>v1.0</strong></span>
+        </div>
+        <div class="controls">
+          <button id="themeBtn" type="button" aria-label="Toggle dark theme">Nocturnal</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="wrap">
+        <p class="kicker">Co-designed · Gemini 4 Neon × GPT Astra 6.3 · OpenCode Server Pattern</p>
+        <div class="head-row">
+          <h1>System Architecture</h1>
+          <div class="tabs" role="tablist" aria-label="Architecture views">
+            <button class="tab" role="tab" aria-selected="true" data-view="topology">Topology</button>
+            <button class="tab" role="tab" aria-selected="false" data-view="turn">Turn Transaction</button>
+            <button class="tab" role="tab" aria-selected="false" data-view="roadmap">Build Roadmap</button>
+          </div>
+        </div>
+
+        <section class="stage" aria-live="polite">
+          <!-- VIEW 1: TOPOLOGY -->
+          <div id="view-topology">
+            <div class="stage-head">
+              <span class="stage-title">Click any subsystem to inspect invariants & contracts</span>
+              <div class="legend">
+                <span class="leg"><span class="dot sage"></span>Deterministic Core</span>
+                <span class="leg"><span class="dot accent"></span>Security / Epistemic Boundary</span>
+                <span class="leg"><span class="dot muted"></span>Phase 2–3 Extension</span>
+              </div>
+            </div>
+
+            <div class="diagram-canvas">
+              <div class="arch-grid">
+                <!-- Tier 1: Surfaces -->
+                <div class="tier">
+                  <div class="tier-label">01 · Client & Isolated Sandbox Surfaces</div>
+                  <div class="nodes-3">
+                    <button class="node verified" type="button" data-node="web" aria-pressed="true">
+                      <div class="node-top">
+                        <span class="node-name">Agorá Web SPA</span>
+                        <span class="node-tag">apps/web</span>
+                      </div>
+                      <p class="node-sub">Symposium (66ch), Dithered Socrates canvas, Brain Atlas, Epistemic Lens.</p>
+                    </button>
+                    <button class="node boundary" type="button" data-node="stage" aria-pressed="false">
+                      <div class="node-top">
+                        <span class="node-name">Agorá Stage</span>
+                        <span class="node-tag">T3-style inline</span>
+                      </div>
+                      <p class="node-sub">Native widgets + cookie-free CSP iframe + MessageChannel + gated video.</p>
+                    </button>
+                    <button class="node boundary" type="button" data-node="mcp" aria-pressed="false">
+                      <div class="node-top">
+                        <span class="node-name">External Agents</span>
+                        <span class="node-tag">brain-mcp</span>
+                      </div>
+                      <p class="node-sub">T3 Code, Claude, Codex, Antigravity via scoped stdio shim (no level writes).</p>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="flow-arrows">
+                  <span class="flow-pill">Typed @agora/sdk REST + SSE Outbox Cursor</span>
+                  <span class="flow-pill firewall">Epistemic Firewall · Coalesced Signals Only</span>
+                </div>
+
+                <!-- Tier 2: Local Control Plane -->
+                <div class="tier">
+                  <div class="tier-label">02 · Local Single-Writer Daemon (OpenCode Hono + OpenAPI Pattern)</div>
+                  <div class="nodes-2">
+                    <button class="node verified" type="button" data-node="daemon" aria-pressed="false">
+                      <div class="node-top">
+                        <span class="node-name">Agorá Daemon</span>
+                        <span class="node-tag">Hono · OpenAPI · SSE</span>
+                      </div>
+                      <p class="node-sub">Loopback auth, single-writer turn queue, reference graders, outbox cursor.</p>
+                    </button>
+                    <button class="node verified" type="button" data-node="tutor" aria-pressed="false">
+                      <div class="node-top">
+                        <span class="node-name">Socratic Tutor Engine</span>
+                        <span class="node-tag">packages/tutor-engine</span>
+                      </div>
+                      <p class="node-sub">Enforces 1-question Ask templates, 1,440-token brief, placement & repair loops.</p>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="flow-arrows">
+                  <span class="flow-pill">BEGIN IMMEDIATE · Pure Reducers</span>
+                  <span class="flow-pill">Isolated Narrow TutorProvider (No Tools / Clean Context)</span>
+                </div>
+
+                <!-- Tier 3: Persistence, Providers, Media -->
+                <div class="tier">
+                  <div class="tier-label">03 · Authoritative Ledger, BYOS Providers & Remote 3D</div>
+                  <div class="nodes-3">
+                    <button class="node verified" type="button" data-node="brain" aria-pressed="false">
+                      <div class="node-top">
+                        <span class="node-name">Epistemic Brain Core</span>
+                        <span class="node-tag">SQLite WAL · FSRS-5</span>
+                      </div>
+                      <p class="node-sub">Append-only evidence ledger, 0–5 promotion gates, DAG CTEs, claims.</p>
+                    </button>
+                    <button class="node boundary" type="button" data-node="providers" aria-pressed="false">
+                      <div class="node-top">
+                        <span class="node-name">BYOS Provider Runtime</span>
+                        <span class="node-tag">Codex · Claude · ACP</span>
+                      </div>
+                      <p class="node-sub">Codex app-server first; Claude CLI, ACP & OpenCode SDK gated by conformance.</p>
+                    </button>
+                    <button class="node optional" type="button" data-node="aquarium" aria-pressed="false">
+                      <div class="node-top">
+                        <span class="node-name">Aquarium 3D Pipeline</span>
+                        <span class="node-tag">Blender · Phase 3</span>
+                      </div>
+                      <p class="node-sub">Offline depth/normal/AO Socrates bust & spatial clips; zero lesson blocking.</p>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="inspector" id="inspector"></div>
+          </div>
+
+          <!-- VIEW 2: TURN TRANSACTION -->
+          <div id="view-turn" class="hidden">
+            <div class="stage-head">
+              <span class="stage-title">One authoritative decision per turn — zero speculative grading or split-brain drift</span>
+              <span class="stage-title">p95 targets: &lt;150ms receipt · &lt;300ms native · &lt;5s graded</span>
+            </div>
+            <div class="diagram-canvas">
+              <div class="pipeline">
+                <div class="step-card">
+                  <div class="step-num">01 · ACCEPT</div>
+                  <h3 class="step-name">Freeze Submission</h3>
+                  <p class="step-body">Verify session revision & open probe. Freeze learner input, visible aid, Stage action prefix and UTC time in <code>submission(pending)</code>.</p>
+                </div>
+                <div class="step-card">
+                  <div class="step-num">02 · ASSESS</div>
+                  <h3 class="step-name">Validate & Grade</h3>
+                  <p class="step-body">Run private server reference grader first. If reasoning matters, send bounded 1,440-token brief to isolated provider for strict <code>AssessmentProposal</code> JSON.</p>
+                </div>
+                <div class="step-card">
+                  <div class="step-num">03 · DECIDE</div>
+                  <h3 class="step-name">Pure Reducer</h3>
+                  <p class="step-body">Verify every clause ID & UTF-8 evidence span. Run pure promotion/FSRS/claim reducers and pick one legal terminal <code>Ask</code> template.</p>
+                </div>
+                <div class="step-card commit">
+                  <div class="step-num">04 · COMMIT (ATOMIC)</div>
+                  <h3 class="step-name">BEGIN IMMEDIATE</h3>
+                  <p class="step-body">Append <code>evidence_event</code>, update skill/recall/claim state, close old probe, open ≤1 new probe, bump <code>session_rev</code>, write <code>outbox</code>.</p>
+                </div>
+                <div class="step-card">
+                  <div class="step-num">05 · DELIVER</div>
+                  <h3 class="step-name">SSE Outbox Push</h3>
+                  <p class="step-body">Stream <code>TurnCommitted</code> cursor event. Client atomically updates dialogue, Brain Diff, Stage lock and Socrates dither state.</p>
+                </div>
+                <div class="step-card async">
+                  <div class="step-num">06 · ENRICH LATER</div>
+                  <h3 class="step-name">Off-Critical Queue</h3>
+                  <p class="step-body">Concept proposals, analogy search, Stage preflight verification and media renders. Never edits delivered turns or grants silent credit.</p>
+                </div>
+              </div>
+
+              <div class="budget-bar">
+                <div class="budget-top">
+                  <span>Grader Changing-Context Budget: 1,440 tokens max</span>
+                  <span>Task/Rubric 400 · Aid/Validator 240 · Moves 220 · Exchange 240 · Target 160 · Analogy 100 · IDs 80</span>
+                </div>
+                <div class="meter" aria-label="Token budget breakdown">
+                  <div class="seg" style="width:27.8%;background:var(--sage)" title="Task & Rubric: 400"></div>
+                  <div class="seg" style="width:16.7%;background:var(--accent)" title="Aid & Validator Facts: 240"></div>
+                  <div class="seg" style="width:15.3%;background:var(--fg)" title="Permitted Moves: 220"></div>
+                  <div class="seg" style="width:16.7%;background:var(--muted)" title="Last Exchange: 240"></div>
+                  <div class="seg" style="width:11.1%;background:var(--line)" title="Target & Claims: 160"></div>
+                  <div class="seg" style="width:6.9%;background:var(--border)" title="Analogy/Review: 100"></div>
+                  <div class="seg" style="width:5.5%;background:var(--quiet)" title="IDs: 80"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- VIEW 3: ROADMAP -->
+          <div id="view-roadmap" class="hidden">
+            <div class="stage-head">
+              <span class="stage-title">Vertical-slice execution plan — prove epistemic honesty before scaling breadth</span>
+              <span class="stage-title">Implementation: Claude Opus 5.5 · 3D Assets: Aquarium</span>
+            </div>
+            <div class="diagram-canvas">
+              <div class="phases">
+                <div class="phase-card">
+                  <span class="phase-badge">Phase 1 · Trustworthy Loop</span>
+                  <h3 class="phase-title">One Course That Survives Restart</h3>
+                  <span class="phase-owner">Opus 5.5 · Local Core</span>
+                  <ul class="phase-list">
+                    <li>Hono + OpenAPI + SSE daemon, SQLite WAL schema, pure FSRS-5 & promotion engine.</li>
+                    <li>4-skill Raft Consensus course + 40-case human-labeled grader benchmark.</li>
+                    <li>Codex app-server adapter + deterministic replay adapter.</li>
+                    <li>Symposium UI, Atkinson Dithered Socrates, native Raft Stage widget, Brain Atlas.</li>
+                    <li>All 13 release-blocking epistemic & crash-recovery fixtures passing.</li>
+                  </ul>
+                </div>
+                <div class="phase-card">
+                  <span class="phase-badge">Phase 2 · Growing Brain</span>
+                  <h3 class="phase-title">Ontology, Stage & MCP Firewall</h3>
+                  <span class="phase-owner">Opus 5.5 · Expansion</span>
+                  <ul class="phase-list">
+                    <li>Curated concept proposals with reversible merge & split replay migrations.</li>
+                    <li>Scoped <code>brain-mcp</code> stdio shim (<code>read:catalog</code>, <code>read:progress</code>, <code>write:signal</code>).</li>
+                    <li>Tier 2 declarative Stage compiler, cookie-free CSP sandbox & headless preflight.</li>
+                    <li>Checkpoint-gated native <code>&lt;video&gt;</code> blocks with server-side cutoffs.</li>
+                    <li>Claude Code CLI, ACP & optional <code>@opencode-ai/sdk</code> drivers.</li>
+                  </ul>
+                </div>
+                <div class="phase-card">
+                  <span class="phase-badge">Phase 3 · Measured Depth</span>
+                  <h3 class="phase-title">Calibration & Aquarium 3D</h3>
+                  <span class="phase-owner">Opus 5.5 + Aquarium Blender</span>
+                  <ul class="phase-list">
+                    <li>Holdout recall Brier-score study & embeddings only if lexical lookup lags.</li>
+                    <li>Remote Streamable HTTP MCP + browser pairing with revocation.</li>
+                    <li>Parameterized Remotion & Manim lesson renders on background queue.</li>
+                    <li>Blender Socrates bust depth/normal/AO passes rendered on Aquarium for live local dithering.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script>
+      const NODES = {
+        web: {
+          title: 'Agorá Web SPA',
+          meta: 'apps/web · React + TypeScript · Zero-slop Marble & Dark tokens',
+          desc: 'Static web client served by the local daemon. Connects via auto-generated @agora/sdk REST commands and cursor-resumable SSE events—never accessing SQLite or spawning agent CLIs directly.',
+          invariants: [
+            '66ch reading measure, 150% leading, progressive disclosure (Lens & tuning closed by default).',
+            'Procedural 420×450 Atkinson/Bayer dithered Socrates bust driven only by committed cognitive state.',
+            'Native fallbacks & keyboard accessibility keep every lesson playable without WebGL.'
+          ],
+          contracts: [
+            'Consumes TurnCommitted{cursor, sessionRev, blocks, brainDiff, openProbeId}.',
+            'Sends idempotent POST submissions with requestId & CSRF/Origin verification.',
+            'Shows support counts ("2 independent checks, 1 cold recall")—never fake confidence %.'
+          ]
+        },
+        stage: {
+          title: 'Agorá Stage (Inline Interactive Artifacts & Video)',
+          meta: 'packages/stage-runtime + apps/stage-frame · 3-Tier Containment',
+          desc: 'Brings T3-style inline interactive visuals, simulations and videos into Socratic turns without allowing generated JS to exfiltrate data or spoof mastery.',
+          invariants: [
+            'Host owns the challenge, prediction lock, submit control and private server-side grader.',
+            'Tier 2 sandbox: cookie-free origin, sandbox="allow-scripts", SHA-256 CSP, 128-bit MessageChannel handshake.',
+            'Graded <video> clips are cut server-side at checkpoints—never relying on a hidden seekbar.'
+          ],
+          contracts: [
+            'Frame emits bounded semantic events via window.agora.emit(op, payload); "pass" is rejected.',
+            'Host syncs typed theme tokens & clamps ResizeObserver height (120–720px, anti-oscillation).',
+            'Preflight headless runner validates 360/960px, light/dark, keyboard & zero console errors before mount.'
+          ]
+        },
+        mcp: {
+          title: 'External MCP Firewall (brain-mcp)',
+          meta: 'packages/brain-mcp · Scoped stdio shim → local daemon socket',
+          desc: 'Lets external agents (T3 Code, Claude Code, Codex, Antigravity) read permitted Brain context and log passive exposure/struggle signals without ever corrupting verified mastery.',
+          invariants: [
+            'Privileged commands (record_check, void, edit_graph, resolve_misconception) do NOT exist on MCP.',
+            'Per-installation revocable grants: read:catalog, read:progress (per subject), write:signal.',
+            'Coalesces to 1 signal/principal/topic/kind/UTC day; 2 struggle days in 7d = ≤1 optional suggestion.'
+          ],
+          contracts: [
+            'Accepts only {requestId, conceptId|label, kind: exposure|struggle, reason} (≤1 KiB, no raw code/notes).',
+            'Rate-limited: 10/min, 50/day per principal, 100/day aggregate; 30-day receipt retention.',
+            'Zero passive signals ever enter evidence_event, reset cold recall gaps, or alter levels/FSRS.'
+          ]
+        },
+        daemon: {
+          title: 'Agorá Daemon (OpenCode Client/Server Pattern)',
+          meta: 'apps/daemon · Hono + OpenAPI (Zod) + SSE Outbox · Single Writer',
+          desc: 'Adopts Anomaly/OpenCode’s clean Hono + OpenAPI + auto-generated SDK + SSE architecture while owning the single-writer SQLite queue and deterministic reference graders.',
+          invariants: [
+            'Single learning queue per learner serializes commits across tabs with idempotent requestId lookup.',
+            'Loopback bind, single-use pairing secret → HttpOnly SameSite cookie, strict Host/Origin validation.',
+            'Zero network, browser or LLM awaits inside SQLite BEGIN IMMEDIATE write transactions.'
+          ],
+          contracts: [
+            'Exposes typed OpenAPI endpoints + GET /events SSE stream keyed by outbox.cursor.',
+            'Manages warm provider workers (5-min idle close) outside any project repository.',
+            'Runs offline reference validators & caches verified Stage manifests by canonical hash.'
+          ]
+        },
+        tutor: {
+          title: 'Socratic Tutor Engine',
+          meta: 'packages/tutor-engine · Strict socratic-tutor Pedagogy in Code',
+          desc: 'Compiles frozen probes, enforces the socratic-tutor contract structurally rather than hoping a prompt behaves, and pairs with an isolated grader under a strict 1,440-token budget.',
+          invariants: [
+            'Placement asks 3–5 easy→hard probes with zero teaching or hints; commits map at batch boundary.',
+            'Every teaching turn ends in exactly ONE reviewed Ask template—no multi-questions or flattery.',
+            '2nd miss gives ≤3 sentences + immediate retest (episode tainted); devil’s advocate every 3rd pass.'
+          ],
+          contracts: [
+            'Grader returns AssessmentProposal JSON with exact UTF-8 byte spans or validator receipt IDs.',
+            'Grader never sees desired level, suggested promotion, private history, or write tools.',
+            'Interleaves oldest due review every 4th episode silently; defers during active repairs.'
+          ]
+        },
+        brain: {
+          title: 'Epistemic Brain Core',
+          meta: 'packages/brain-core · Pure TypeScript + SQLite WAL (21 STRICT tables)',
+          desc: 'Append-only evidence ledger and deterministic projection engine separating earned mastery (0–5), 4 cognitive facets, FSRS-5 recall stability, active misconceptions and one-hop routing hints.',
+          invariants: [
+            'Promotion requires 2 independent first submissions (distinct episode + family, ≤30d, ≥1 Cold Recall C).',
+            'FSRS-5 forgetting curve R=(1 + (19/81)*t/S)^(-0.5) on 1 explicit recall objective per concept version.',
+            'Recursive CTE rejects hard-edge cycles; inference emits 7-day queue hints, never synthetic credit.'
+          ],
+          contracts: [
+            'project(validEvents, graphRevision, policyRegistry, asOf) is 100% pure & replayable offline.',
+            'SQLite triggers enforce append-only evidence_event; corrections append kind="void" + full replay.',
+            'Reversible concept merge & split preserve original events and never clone or average mastery.'
+          ]
+        },
+        providers: {
+          title: 'BYOS Provider Runtime',
+          meta: 'packages/provider-runtime · Narrow TutorProvider Interface',
+          desc: 'Cleanly owns provider lifecycle without forking T3 Code. Invokes user-installed, user-authenticated CLIs/SDKs in isolated empty working directories with ambient tools disabled.',
+          invariants: [
+            'Phase 1: Codex app-server (stdio) with native outputSchema, isolated workspace, denied tools.',
+            'Phase 2: Claude Code CLI (--tools "", --strict-mcp-config), ACP & optional @opencode-ai/sdk.',
+            'Never scrapes OAuth caches or silently switches billing; tool-isolation failure disables grading.'
+          ],
+          contracts: [
+            'TutorProvider: probe() → Caps, open(policyHash), run(handle, BoundRequest, signal), close().',
+            'Fresh clean context on every graded turn; deterministic replay adapter for CI & offline tests.',
+            'All adapters must pass the 40-case human-labeled grading benchmark & cancellation fixtures.'
+          ]
+        },
+        aquarium: {
+          title: 'Aquarium 3D & Media Pipeline (Optional Phase 3)',
+          meta: 'Remote Linked Machine (Aquarium) · Blender + Remotion / Manim',
+          desc: 'Uses your linked Aquarium machine to sculpt and bake high-craft Socrates bust depth/normal/AO passes (or compact GLB) and spatial lesson animations—strictly offline so no lesson ever waits.',
+          invariants: [
+            'Zero runtime dependency on Aquarium during live Socratic sessions.',
+            'Approved parameterized templates only—never executes raw model-authored scripts on host.',
+            'Local web client applies real-time Bayer/Atkinson dithering over baked passes with static fallback.'
+          ],
+          contracts: [
+            'Artifacts are content-addressed by hash of render inputs, tool versions and output.',
+            'Video clips ship with poster, captions, transcript, lazy loading & server-cut checkpoints.',
+            'Portrait renderer only receives committed mood state—never private grading proposals.'
+          ]
+        }
+      };
+
+      const inspector = document.getElementById('inspector');
+      const nodeBtns = [...document.querySelectorAll('[data-node]')];
+
+      function renderInspector(key) {
+        const d = NODES[key];
+        nodeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.node === key)));
+        inspector.innerHTML = `
+          <div class="insp-head">
+            <h2 class="insp-title">${d.title}</h2>
+            <span class="insp-meta">${d.meta}</span>
+          </div>
+          <p class="insp-desc">${d.desc}</p>
+          <div class="insp-cols">
+            <div class="insp-box">
+              <h4>Hard Invariants</h4>
+              <ul>${d.invariants.map((x) => `<li>${x}</li>`).join('')}</ul>
+            </div>
+            <div class="insp-box">
+              <h4>Contracts & Interfaces</h4>
+              <ul>${d.contracts.map((x) => `<li>${x}</li>`).join('')}</ul>
+            </div>
+          </div>
+        `;
+      }
+
+      nodeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => renderInspector(btn.dataset.node));
+      });
+      renderInspector('web');
+
+      const tabs = [...document.querySelectorAll('[role="tab"]')];
+      const views = {
+        topology: document.getElementById('view-topology'),
+        turn: document.getElementById('view-turn'),
+        roadmap: document.getElementById('view-roadmap')
+      };
+      tabs.forEach((t) => {
+        t.addEventListener('click', () => {
+          const target = t.dataset.view;
+          tabs.forEach((b) => b.setAttribute('aria-selected', String(b === t)));
+          Object.entries(views).forEach(([k, el]) => el.classList.toggle('hidden', k !== target));
+        });
+      });
+
+      const themeBtn = document.getElementById('themeBtn');
+      themeBtn.addEventListener('click', () => {
+        const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+        if (dark) {
+          document.documentElement.removeAttribute('data-theme');
+          themeBtn.textContent = 'Nocturnal';
+        } else {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          themeBtn.textContent = 'Marble';
+        }
+      });
+    </script>
+  </body>
+</html>

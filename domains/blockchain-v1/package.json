@@ -1,0 +1,12 @@
+{
+  "name": "@agora/domain-blockchain",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Blockchain from First Principles: five concepts with real SHA-256 and Ed25519 reference graders",
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "build": "tsc -b tsconfig.build.json"
+  },
+  "dependencies": { "@agora/brain-core": "workspace:*", "@agora/contracts": "workspace:*" }
+}

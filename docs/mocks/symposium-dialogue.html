@@ -1,0 +1,1697 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>The Symposium · Agorá</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f6f4ed;
+        --fg: #292b26;
+        --card: #fffef9;
+        --muted: #68695f;
+        --quiet: #eceae1;
+        --border: #d9d7cc;
+        --line: #afafa1;
+        --accent: #a74527;
+        --warm: #f6e8dc;
+        --sage: #396c5a;
+        --leaf: #e3eee5;
+        --theatre: #222923;
+        --stone: 245 233 205;
+        --etch: 28 33 29;
+        --chalk: #e5ddc9;
+        --draft: #606456;
+        --shadow: 49 43 29;
+        --key:
+          inset 0 1px 0 rgb(255 255 255/0.18), 0 1px 2px rgb(var(--shadow)/0.07),
+          0 2px 5px rgb(var(--shadow)/0.03);
+        --stage:
+          0 1px 2px rgb(var(--shadow)/0.05), 0 5px 13px -5px rgb(var(--shadow)/0.11),
+          0 17px 32px -16px rgb(var(--shadow)/0.12);
+        --drawer: 0 2px 6px rgb(var(--shadow)/0.08), 0 16px 42px -8px rgb(var(--shadow)/0.21);
+        --serif: 'Newsreader', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
+        --font-sans: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+        --font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+        --radius: 16px;
+        --ease: cubic-bezier(0.2, 0.75, 0.22, 1);
+      }
+      [data-theme='dark'] {
+        color-scheme: dark;
+        --bg: #191d1b;
+        --fg: #f3eedf;
+        --card: #222723;
+        --muted: #b7b8ac;
+        --quiet: #2c322d;
+        --border: #41483f;
+        --line: #777e72;
+        --accent: #fa9f78;
+        --warm: #432e24;
+        --sage: #95ceaf;
+        --leaf: #263d32;
+        --theatre: #101512;
+        --stone: 221 225 202;
+        --etch: 17 22 20;
+        --draft: #49544b;
+        --shadow: 0 0 0;
+        --chalk: #dce0cb;
+        --key: inset 0 1px 0 rgb(255 255 255/0.05), 0 1px 3px rgb(var(--shadow)/0.19);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font: 14px/1.5 var(--font-sans);
+        color: var(--fg);
+        -webkit-font-smoothing: antialiased;
+      }
+      header,
+      main {
+        background: var(--bg);
+        color: var(--fg);
+      }
+      header {
+        border-bottom: 1px solid var(--border);
+      }
+      .wrap,
+      .bar {
+        width: min(1120px, 92%);
+        margin: auto;
+      }
+      .bar,
+      .row,
+      .cluster,
+      .brand,
+      button,
+      .key,
+      .chip {
+        display: flex;
+        align-items: center;
+      }
+      .bar {
+        min-height: 68px;
+        gap: 20px;
+      }
+      .brand {
+        font: 31px/1 var(--serif);
+        letter-spacing: -1.6px;
+        gap: 9px;
+      }
+      .brand svg {
+        color: var(--accent);
+        width: 31px;
+        height: 33px;
+      }
+      .crumb {
+        border-left: 1px solid var(--border);
+        padding-left: 20px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .crumb b {
+        font-weight: 500;
+        color: var(--fg);
+      }
+      .crumb i {
+        font-style: normal;
+        color: var(--line);
+        padding: 0 8px;
+      }
+      .grow {
+        flex: 1;
+      }
+      .row {
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .cluster {
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .stack {
+        display: grid;
+        gap: 16px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+        font-weight: 400;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: var(--serif);
+        line-height: 1.08;
+        letter-spacing: -0.04em;
+      }
+      h1 {
+        font-size: clamp(35px, 4.4vw, 52px);
+      }
+      h2 {
+        font-size: 28px;
+      }
+      h3 {
+        font-size: 21px;
+        letter-spacing: -0.02em;
+      }
+      p {
+        line-height: 1.5;
+        max-width: 66ch;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      button,
+      select {
+        cursor: pointer;
+      }
+      button {
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        min-height: 36px;
+        justify-content: center;
+        padding: 6px 12px;
+        gap: 8px;
+        font-size: 13px;
+        font-weight: 500;
+        transition:
+          background 0.18s,
+          color 0.18s,
+          box-shadow 0.18s,
+          transform 0.18s var(--ease);
+      }
+      button:hover {
+        background: var(--quiet);
+      }
+      button:active:enabled {
+        transform: translateY(1px);
+      }
+      button:disabled {
+        cursor: default;
+        opacity: 0.47;
+      }
+      button:focus-visible,
+      select:focus-visible,
+      input:focus-visible,
+      [tabindex]:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+      }
+      button svg,
+      .icon {
+        width: 17px;
+        height: 17px;
+        flex-shrink: 0;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .square {
+        padding: 6px;
+        width: 36px;
+      }
+      .key,
+      select {
+        border: 1px solid var(--border);
+        background: var(--card);
+        box-shadow: var(--key);
+      }
+      .primary,
+      .primary:hover {
+        background: var(--fg);
+        color: var(--bg);
+        box-shadow: var(--key);
+      }
+      .primary:hover {
+        opacity: 0.91;
+      }
+      .chip {
+        border-radius: 24px;
+        min-height: 34px;
+        color: var(--muted);
+      }
+      .chip[aria-pressed='true'] {
+        background: var(--fg);
+        color: var(--bg);
+      }
+      .sheet {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--stage);
+      }
+      .mono,
+      output {
+        font: 12px/1.5 var(--font-mono);
+        font-variant-numeric: tabular-nums;
+      }
+      .kicker {
+        font: 500 11px/1.5 var(--font-mono);
+        letter-spacing: 0.105em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .rust {
+        color: var(--accent);
+      }
+      .sage {
+        color: var(--sage);
+      }
+      .small {
+        font-size: 12px;
+      }
+      .intro {
+        padding: 32px 0 24px;
+        display: flex;
+        align-items: end;
+        gap: 14px;
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      .intro .kicker {
+        margin-bottom: 6px;
+        color: var(--accent);
+      }
+      .wrap {
+        padding-bottom: 40px;
+      }
+      .rule {
+        height: 1px;
+        background: var(--border);
+      }
+      .ticks {
+        display: flex;
+        gap: 4px;
+      }
+      .ticks i {
+        display: block;
+        flex: 1;
+        height: 6px;
+        background: var(--border);
+        border-radius: 2px;
+      }
+      .ticks .on {
+        background: var(--sage);
+      }
+      .theatre {
+        position: relative;
+        background: var(--theatre);
+        color: var(--chalk);
+        isolation: isolate;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+      }
+      .theatre canvas {
+        display: block;
+        max-width: 100%;
+        object-fit: contain;
+        image-rendering: pixelated;
+        position: relative;
+        z-index: 1;
+      }
+      .draft {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        fill: none;
+        stroke: var(--draft);
+        stroke-width: 0.8;
+        pointer-events: none;
+      }
+      .plate {
+        position: absolute;
+        inset: 16px;
+        pointer-events: none;
+        z-index: 2;
+        border: 1px solid color-mix(in srgb, var(--draft) 60%, transparent);
+      }
+      .plate:before,
+      .plate:after {
+        content: '';
+        position: absolute;
+        width: 9px;
+        height: 9px;
+        border: solid var(--chalk);
+        opacity: 0.7;
+      }
+      .plate:before {
+        top: -1px;
+        left: -1px;
+        border-width: 1px 0 0 1px;
+      }
+      .plate:after {
+        bottom: -1px;
+        right: -1px;
+        border-width: 0 1px 1px 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .slide {
+        animation: enter 0.26s var(--ease);
+      }
+      @keyframes enter {
+        from {
+          opacity: 0;
+          transform: translateX(12px);
+        }
+      }
+      @media (max-width: 800px) {
+        .wrap,
+        .bar {
+          width: 94%;
+        }
+        .bar {
+          gap: 12px;
+        }
+        .crumb {
+          padding-left: 12px;
+        }
+        .intro {
+          padding: 24px 0 20px;
+        }
+        .wrap {
+          padding-bottom: 28px;
+        }
+      }
+      @media (max-width: 580px) {
+        .wrap,
+        .bar {
+          width: 92%;
+        }
+        .brand {
+          font-size: 27px;
+          gap: 5px;
+        }
+        .brand svg {
+          width: 26px;
+        }
+        .bar {
+          gap: 6px;
+          min-height: 60px;
+        }
+        .crumb {
+          font-size: 12px;
+          padding-left: 9px;
+          margin-left: 4px;
+        }
+        .optional {
+          display: none;
+        }
+        button {
+          min-height: 40px;
+        }
+        .chip {
+          min-height: 38px;
+          padding: 6px 10px;
+        }
+        .intro {
+          padding: 21px 0 18px;
+        }
+        .kicker {
+          font-size: 10px;
+        }
+        h1 {
+          font-size: 33px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *:before,
+        *:after {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+    <style>
+      .wrap {
+        position: relative;
+        max-width: 1020px;
+      }
+      .workspace {
+        display: grid;
+        grid-template-columns: 272px minmax(0, 1fr);
+        gap: clamp(28px, 5vw, 70px);
+        align-items: start;
+      }
+      .portrait {
+        overflow: hidden;
+      }
+      .portrait canvas {
+        height: 260px;
+        width: 100%;
+        padding: 12px;
+      }
+      .portrait .plate {
+        inset: 10px;
+      }
+      .profile {
+        padding: 15px;
+      }
+      .profile .kicker {
+        font-size: 10px;
+      }
+      .moods {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px;
+        margin-top: 12px;
+      }
+      .moods button {
+        padding: 4px 6px;
+        font-size: 12px;
+      }
+      .moods .chip[aria-pressed='true'] {
+        background: var(--leaf);
+        color: var(--sage);
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sage) 28%, transparent);
+      }
+      .tune {
+        position: absolute;
+        right: 14px;
+        top: 14px;
+        z-index: 3;
+        background: var(--theatre);
+        color: var(--chalk);
+        border: 1px solid var(--draft);
+        border-radius: 50%;
+        width: 32px;
+        min-height: 32px;
+      }
+      .tune:hover {
+        background: var(--draft);
+      }
+      #tuning {
+        padding: 12px 16px;
+        border-top: 1px solid var(--border);
+        font-size: 12px;
+      }
+      #tuning input {
+        accent-color: var(--accent);
+        width: 100%;
+        margin: 9px 0 0;
+      }
+      .thread {
+        font-size: 16px;
+        min-width: 0;
+      }
+      .thread p {
+        max-width: 66ch;
+      }
+      .learner {
+        padding: 2px 0 2px 16px;
+        border-left: 2px solid var(--line);
+        color: var(--muted);
+        font-size: 15px;
+        margin-bottom: 23px;
+      }
+      .learner .kicker {
+        margin-bottom: 4px;
+      }
+      .voice {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 8px;
+      }
+      .voice h2 {
+        font-size: 27px;
+      }
+      .artifact {
+        margin: 18px 0 20px;
+        overflow: hidden;
+      }
+      .artifact .title {
+        padding: 12px 17px;
+        border-bottom: 1px solid var(--border);
+      }
+      .title h3 {
+        font-size: 21px;
+      }
+      .title .mono {
+        color: var(--muted);
+      }
+      .title .square {
+        min-height: 30px;
+        width: 30px;
+      }
+      .net {
+        position: relative;
+        height: 173px;
+        background:
+          radial-gradient(var(--border) 0.7px, transparent 0.9px) 0 0/14px 14px,
+          var(--bg);
+      }
+      .net svg {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+      }
+      .net path,
+      .net line {
+        vector-effect: non-scaling-stroke;
+        stroke: var(--line);
+        stroke-width: 1.2;
+        fill: none;
+      }
+      .net .beat {
+        stroke: var(--sage);
+        stroke-width: 1.6;
+      }
+      .net .cut {
+        stroke: var(--accent);
+        stroke-dasharray: 4 5;
+        opacity: 0.5;
+      }
+      .net .wall {
+        stroke: var(--accent);
+        stroke-width: 1.5;
+        stroke-dasharray: 5 5;
+      }
+      .node {
+        position: absolute;
+        translate: -50% -50%;
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: var(--card);
+        border: 1px solid var(--line);
+        font: 14px var(--font-mono);
+        box-shadow: var(--key);
+        padding: 0;
+        color: var(--fg);
+      }
+      .node.leader {
+        background: var(--sage);
+        color: var(--card);
+        border-color: var(--sage);
+        box-shadow:
+          0 0 0 5px var(--leaf),
+          var(--key);
+      }
+      .node.split {
+        background: var(--warm);
+        color: var(--accent);
+        border: 1px dashed var(--accent);
+        box-shadow: 0 0 0 5px var(--warm);
+      }
+      .node small {
+        position: absolute;
+        top: calc(100% + 5px);
+        white-space: nowrap;
+        font: 11px/1.4 var(--font-mono);
+        color: var(--muted);
+        background: var(--bg);
+        padding: 0 4px;
+        border-radius: 3px;
+      }
+      .leader small {
+        color: var(--sage);
+      }
+      .split small {
+        color: var(--accent);
+      }
+      .sim-controls {
+        border-top: 1px solid var(--border);
+        padding: 13px 16px 12px;
+      }
+      .sim-controls .cluster {
+        flex-wrap: nowrap;
+      }
+      .sim-controls p {
+        font-size: 13px;
+        margin-top: 9px;
+        color: var(--muted);
+      }
+      .question {
+        font: 23px/1.5 var(--serif);
+        letter-spacing: -0.018em;
+      }
+      #options {
+        margin-top: 13px;
+      }
+      #options button {
+        flex: 1;
+        white-space: nowrap;
+      }
+      #options .picked {
+        border-color: var(--sage);
+        color: var(--sage);
+        background: var(--leaf);
+        opacity: 1;
+      }
+      #signal {
+        font-size: 13px;
+        padding: 10px 12px;
+        background: var(--leaf);
+        color: var(--sage);
+        border-radius: 8px;
+        margin-top: 14px;
+      }
+      #signal.retry {
+        background: var(--warm);
+        color: var(--accent);
+      }
+      #detail {
+        position: absolute;
+        right: 0;
+        top: 12px;
+        width: min(100%, 342px);
+        padding: 22px;
+        z-index: 6;
+        box-shadow: var(--drawer);
+        gap: 17px;
+      }
+      .metrics {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px 20px;
+      }
+      .metrics .ticks {
+        margin-top: 6px;
+      }
+      .metrics .ticks i {
+        height: 4px;
+      }
+      .fault {
+        border-left: 2px solid var(--accent);
+        padding: 10px 12px;
+        background: var(--warm);
+        font-size: 13px;
+      }
+      .fault p {
+        margin-top: 4px;
+      }
+      @media (max-width: 930px) {
+        .workspace {
+          display: block;
+          max-width: 690px;
+          margin: auto;
+        }
+        .intro {
+          max-width: 690px;
+          margin: auto;
+        }
+        .portrait {
+          display: grid;
+          grid-template-columns: 148px 1fr;
+          margin-bottom: 18px;
+        }
+        .portrait canvas {
+          height: 120px;
+          padding: 4px;
+        }
+        .profile {
+          align-self: center;
+          padding: 14px 18px;
+        }
+        .profile h2 {
+          font-size: 24px;
+        }
+        .moods {
+          display: flex;
+          justify-content: space-between;
+          flex-wrap: wrap;
+          margin-top: 8px;
+        }
+        .moods button {
+          padding: 5px 9px;
+        }
+        .tune {
+          top: 5px;
+          right: 5px;
+        }
+        .portrait .plate {
+          inset: 5px;
+        }
+        #tuning {
+          grid-column: 1/-1;
+        }
+        .learner {
+          margin-bottom: 15px;
+        }
+        .thread {
+          font-size: 15px;
+        }
+        .artifact {
+          margin: 14px 0;
+        }
+        .net {
+          height: 159px;
+        }
+        .question {
+          font-size: 22px;
+        }
+        .sim-controls {
+          padding: 10px 14px;
+        }
+        .intro h1 {
+          font-size: 36px;
+        }
+        .voice {
+          margin-bottom: 5px;
+        }
+      }
+      @media (max-width: 690px) {
+        .moods {
+          display: grid;
+        }
+        .profile {
+          padding: 10px;
+        }
+        .portrait canvas {
+          height: 152px;
+        }
+        .portrait {
+          grid-template-columns: 32% 1fr;
+        }
+        .moods button {
+          font-size: 11px;
+          padding: 4px 3px;
+        }
+        .profile .kicker {
+          display: none;
+        }
+        .sim-controls .row {
+          flex-wrap: wrap;
+        }
+        .node small {
+          font-size: 10px;
+        }
+        .net {
+          height: 188px;
+        }
+        .intro h1 {
+          font-size: 31px;
+        }
+        .title .mono {
+          font-size: 11px;
+        }
+        .title h3 {
+          font-size: 19px;
+        }
+        .artifact .title {
+          padding: 10px 12px;
+        }
+        .question {
+          font-size: 21px;
+        }
+        #options button {
+          min-width: 130px;
+        }
+        .profile h2 {
+          font-size: 22px;
+        }
+        .sim-controls .cluster {
+          gap: 5px;
+        }
+        .sim-controls button {
+          font-size: 12px;
+          padding: 6px 10px;
+        }
+      }
+      @media (max-width: 400px) {
+        .portrait {
+          grid-template-columns: 30% 1fr;
+        }
+        .profile {
+          padding: 7px;
+        }
+        .moods {
+          gap: 2px;
+        }
+        .moods button {
+          font-size: 10.5px;
+        }
+        .node {
+          width: 40px;
+          height: 40px;
+        }
+        .bar .key {
+          padding: 5px 8px;
+        }
+        .title .cluster {
+          gap: 4px;
+        }
+        .title h3 {
+          font-size: 17px;
+        }
+      }
+      #s0 {
+        appearance: none;
+        opacity: 1;
+        z-index: 1;
+      }
+      #s0:enabled:hover {
+        box-shadow:
+          0 0 0 7px var(--leaf),
+          var(--key);
+      }
+      .net svg {
+        pointer-events: none;
+      }
+      .net .node {
+        transition: box-shadow 0.18s var(--ease);
+      }
+      #signal {
+        margin: 0 14px 12px;
+      }
+      .portrait .profile .kicker {
+        letter-spacing: 0.06em;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <div class="brand">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 36 38"
+            fill="none"
+            stroke="currentColor"
+            stroke-linejoin="round"
+            stroke-width="1.7"
+          >
+            <path d="M2 5Q12 7 18 3Q24 7 34 5L31 13Q35 29 18 35Q1 29 5 13Z" />
+            <path d="M4 9Q13 8 18 16Q23 8 32 9M15 20L18 25L21 20M11 25L12 30M18 28V33M25 25L24 30" />
+            <circle cx="11.5" cy="15.5" r="5" />
+            <circle cx="24.5" cy="15.5" r="5" />
+            <g fill="currentColor">
+              <circle cx="11.5" cy="15.5" r="1.4" />
+              <circle cx="24.5" cy="15.5" r="1.4" />
+            </g></svg
+          >Agorá
+        </div>
+        <div class="crumb">
+          <span class="optional">Distributed Systems<i>/</i></span
+          ><b>Consensus</b>
+        </div>
+        <div class="grow"></div>
+        <button
+          id="theme"
+          class="square"
+          aria-label="Switch to Nocturnal Symposium"
+          title="Nocturnal Symposium"
+        >
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z" />
+          </svg></button
+        ><button class="key" id="lens" aria-expanded="false" aria-controls="detail" aria-label="Epistemic Lens">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M2 12Q12-3 22 12 12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0" /></svg
+          ><span><span class="optional">Epistemic </span>Lens</span>
+        </button>
+      </div>
+    </header>
+    <main>
+      <div class="wrap">
+        <div class="intro">
+          <div>
+            <div class="kicker">Symposium &nbsp; / &nbsp; Raft consensus</div>
+            <h1>Leader election & log safety</h1>
+          </div>
+        </div>
+        <div class="workspace">
+          <section class="portrait sheet">
+            <div class="theatre">
+              <svg class="draft" aria-hidden="true" viewBox="0 0 500 450" preserveAspectRatio="xMidYMid slice">
+                <circle cx="250" cy="210" r="157" />
+                <circle cx="250" cy="210" r="169" stroke-dasharray="1 5" stroke-width="5" />
+                <circle cx="250" cy="210" r="189" stroke-dasharray="2 5" />
+                <path d="M250 0V450M0 210H500" opacity=".6" stroke-dasharray="3 6" />
+                <path d="M53 210h16m-8-8v16M431 210h16m-8-8v16M250 14v15m-8-8h16" />
+              </svg>
+              <div class="plate"></div>
+              <canvas
+                id="bust"
+                role="img"
+                aria-label="Dithered marble bust of Socrates in three-quarter profile"
+              ></canvas
+              ><button
+                class="square tune"
+                id="tune"
+                title="Portrait lighting"
+                aria-label="Portrait lighting"
+                aria-expanded="false"
+                aria-controls="tuning"
+              >
+                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+                  <path
+                    d="M4 7h6m4 0h6M4 17h10m4 0h2M14 7a2 2 0 1 0-4 0 2 2 0 0 0 4 0M18 17a2 2 0 1 0-4 0 2 2 0 0 0 4 0"
+                  />
+                </svg>
+              </button>
+            </div>
+            <div class="profile">
+              <div class="row">
+                <h2>Socrates</h2>
+                <span class="kicker sage">Cognitive state</span>
+              </div>
+              <div class="moods" id="moods"></div>
+            </div>
+            <div id="tuning" hidden>
+              <label for="angle" class="row">Light angle <output id="angleVal">38°</output></label
+              ><input id="angle" type="range" min="-180" max="180" value="38" />
+            </div>
+          </section>
+          <article class="thread">
+            <section class="learner">
+              <div class="kicker">You</div>
+              <p>S1 has an entry at 42. The new leader can just append entry 43.</p>
+            </section>
+            <section>
+              <div class="voice">
+                <h2>Socrates</h2>
+                <div class="rule grow"></div>
+              </div>
+              <p>
+                All five logs agree through index 41. Isolate S1 before it replicates X at 42, then let S3 run
+                for leader.
+              </p>
+              <div class="artifact sheet">
+                <div class="row title">
+                  <h3>Raft partition simulator</h3>
+                  <div class="cluster">
+                    <span class="mono" id="term"></span
+                    ><button class="square muted" title="Reset network" aria-label="Reset network" id="reset">
+                      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+                        <path d="M4 4v6h6M4 10a8 8 0 1 1 1 7" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+                <div class="net" id="net" role="group" aria-label="Five Raft servers">
+                  <svg viewBox="0 0 100 100" preserveAspectRatio="none" id="links" aria-hidden="true"></svg>
+                </div>
+                <div class="sim-controls">
+                  <div class="row">
+                    <div class="cluster">
+                      <button id="partition" class="primary">
+                        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+                          <path d="M3 6h6v12H3ZM15 6h6v12h-6ZM12 2v20" /></svg
+                        >Partition S1</button
+                      ><button id="elect" class="key">
+                        Trigger election
+                        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+                          <path d="M4 12h16m-6-6 6 6-6 6" />
+                        </svg>
+                      </button>
+                    </div>
+                    <span id="votes" class="mono muted"></span>
+                  </div>
+                  <p id="summary" aria-live="polite"></p>
+                </div>
+                <div role="status" id="signal" hidden></div>
+              </div>
+              <p class="question" id="question" aria-live="polite"></p>
+              <div class="cluster" id="options"></div>
+            </section>
+          </article>
+        </div>
+        <aside hidden id="detail" class="sheet stack slide" aria-label="Epistemic Lens">
+          <div class="row">
+            <h2>Epistemic Lens</h2>
+            <button class="square" id="close" aria-label="Close Lens">
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19" /></svg>
+            </button>
+          </div>
+          <div class="rule"></div>
+          <div>
+            <div class="row" style="margin-bottom: 10px">
+              <h3>Log Matching</h3>
+              <b class="mono sage" id="score"></b>
+            </div>
+            <div id="bar"></div>
+          </div>
+          <div id="facets" class="metrics"></div>
+          <div class="row">
+            <span class="kicker">FSRS</span><span class="mono">S: 14.2d &nbsp; R: 84%</span>
+          </div>
+          <div class="rule"></div>
+          <div>
+            <div class="kicker">Evidence ledger</div>
+            <p class="small muted" style="margin-top: 6px">
+              Earlier session · Independent explanation of matching log prefixes. Spaced recall passed.
+            </p>
+            <p class="small sage" id="evidence"></p>
+          </div>
+          <div class="fault">
+            <span class="kicker rust">Active misconception · Elections</span>
+            <p>“An isolated leader can still commit a new entry by itself.”</p>
+          </div>
+        </aside>
+      </div>
+    </main>
+    <script>
+      const $ = (id) => document.getElementById(id),
+        icon = (d, v = 24) =>
+          '<svg class="icon" aria-hidden="true" viewBox="0 0 ' + v + ' ' + v + '"><path d="' + d + '"/></svg>';
+      const moods = ['Contemplative', 'Probing', 'Skeptical', 'Breakthrough'];
+      const ticks = (n) =>
+        '<span class="ticks" aria-hidden="true">' +
+        Array.from({ length: 5 }, (_, i) => '<i class="' + (i < n ? 'on' : '') + '"></i>').join('') +
+        '</span>';
+      let portrait;
+      $('theme').onclick = () => {
+        const dark = document.documentElement.dataset.theme !== 'dark';
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        const name = dark ? 'Athenian Marble' : 'Nocturnal Symposium';
+        $('theme').title = name;
+        $('theme').setAttribute('aria-label', 'Switch to ' + name);
+        $('theme').innerHTML = icon(
+          dark
+            ? 'M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5'
+            : 'M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z',
+        );
+        portrait?.update({});
+      };
+      // Orthographic relief. All dimensions are in model space. A dense z-buffer
+      // keeps the visible surface of the cranium, locks, drapery and carved features.
+      function sculpture(canvas) {
+        const W = 420,
+          H = 450,
+          N = W * H,
+          ctx = canvas.getContext('2d'),
+          z = new Float32Array(N).fill(-500),
+          pigment = new Float32Array(N);
+        const { sin, cos, exp, sqrt, abs, max, min, PI } = Math,
+          clamp = (v, a = 0, b = 1) => max(a, min(b, v)),
+          G = (x) => exp(-x * x);
+        let seed = 4817;
+        function rand() {
+          seed = (seed * 16807) % 2147483647;
+          return seed / 2147483647;
+        }
+        function dot(x, y, d, v = 1, turn = 0.62) {
+          const xx = cos(turn) * x + sin(turn) * d,
+            zz = cos(turn) * d - sin(turn) * x;
+          const u = Math.round(212 + xx - 0.045 * (y - 178)),
+            w = Math.round(y + 0.045 * xx + 0.065 * zz);
+          if (w < 0 || w >= H || u < 0 || u >= W) return;
+          const i = w * W + u;
+          if (z[i] < zz) {
+            z[i] = zz;
+            pigment[i] = v;
+          }
+        }
+        function section(rows, y, k) {
+          let i = 0;
+          while (i < rows.length - 2 && y > rows[i + 1][0]) i++;
+          const a = rows[i],
+            b = rows[i + 1],
+            c = rows[max(0, i - 1)],
+            d = rows[min(rows.length - 1, i + 2)];
+          const h = b[0] - a[0],
+            q = (y - a[0]) / h;
+          return (
+            (1 - q) * (1 - q) * ((1 + 2 * q) * a[k] + (q * h * (b[k] - c[k])) / (b[0] - c[0])) +
+            q * q * ((3 - 2 * q) * b[k] + ((q - 1) * h * (d[k] - a[k])) / (d[0] - a[0]))
+          );
+        }
+        const head = [
+          [17, 1, 1, -8],
+          [20, 26, 30, -8],
+          [30, 48, 57, -8],
+          [52, 73, 81, -7],
+          [87, 86, 92, -5],
+          [113, 85, 92, -4],
+          [135, 82, 87, -4],
+          [161, 83, 88, -2],
+          [190, 79, 85, 2],
+          [220, 72, 82, 5],
+          [246, 56, 66, 12],
+          [262, 24, 41, 24],
+          [266, 1, 1, 20],
+        ];
+        for (let y = 17; y < 266; y += 0.46) {
+          const rx = section(head, y, 1),
+            rz = section(head, y, 2),
+            offset = section(head, y, 3);
+          for (let a = -PI; a < 2.1; a += 0.005) {
+            const x = rx * sin(a),
+              u = abs(x),
+              f = cos(a);
+            let d = offset + rz * f,
+              v = 1;
+            if (f > 0 && y > 47) {
+              const bump = (cx, cy, w, h) => G((u - cx) / w) * G((y - cy) / h);
+              // temples, zygomatic arch, hollow of the cheek, muzzle
+              d +=
+                clamp(f * 3) *
+                (9 * bump(46, 153, 24, 18) -
+                  6 * bump(61, 183, 12, 21) +
+                  8 * bump(23, 193, 26, 23) -
+                  5 * bump(73, 119, 14, 18));
+              const r = u - 33,
+                k = y - 134 + 0.07 * r - 1.1 * sin(r * 0.16);
+              const lid = clamp(1 - (r / 19) ** 2),
+                t = k + 5 * lid,
+                b = k - 4 * lid;
+              d += (-13 * G(k / 17) + 11 * G((k + 15 + 3 * sin((u - 19) / 12)) / 8)) * G(r / 25);
+              d += 5 * bump(13, 115, 10, 12) + 4 * bump(58, 117, 14, 11);
+              if (abs(r) < 30 && abs(k) < 26) {
+                d +=
+                  7 * G(r / 16) * G(k / 10) +
+                  G(r / 19) *
+                    (4 * G((t + 1) / 2.4) - 2 * G((t + 5) / 1.7) + 3 * G((b - 1) / 2.3) - 2 * G((b - 7) / 2));
+                v *= 1 - 0.4 * G(r / 20) * G((t - 1) / 1.3) - 0.23 * G((k + 5) / 10) * G(r / 22);
+                d -= 1.2 * G((k - 13 + abs(r) * 0.18) / 1.6) * G(r / 15);
+              }
+              // Root of the nose and the broad, turned-up tip
+              d +=
+                13 * G(u / 10) * G((y - 129) / 22) +
+                28 * G(u / 12) * G((y - 155) / 23) +
+                29 * bump(0, 169, 15, 10) +
+                18 * bump(15, 173, 8, 8);
+              d -= 7 * bump(13, 178, 5, 3) + 3 * bump(22, 173, 2, 7);
+              v *= 1 - 0.8 * bump(13, 178, 6, 3);
+              const fold = u - 22 - (y - 175) * 0.56;
+              d -= 3.1 * G(fold / 2.1) * G((y - 190) / 18);
+              d += 2 * bump(5, 190, 3, 8);
+              const lip = y - 206 + 0.9 * cos(u / 5) - 0.13 * u;
+              d +=
+                G(u / 23) *
+                (11 * G((lip + 4) / 4) + 17 * G((lip - 5) / 5) - 3 * G(lip / 1.5) - 2 * G((lip - 13) / 3));
+              v *= 1 - 0.74 * G(u / 24) * G(lip / 1.7);
+              d += 9 * bump(0, 231, 25, 14);
+              // forehead and glabellar furrows
+              for (const yy of [82, 92, 100])
+                d -= 1.45 * G((y - yy + 0.002 * u * u + 1.4 * sin(x / 9)) / 1.45) * G(u / 44);
+              d -= 2.4 * G((u - 6 + 0.27 * (y - 105)) / 2.1) * G((y - 108) / 11);
+            }
+            dot(x, y, d, v);
+          }
+        }
+        // Oval chisel strokes with an optional helical flute.
+        function ball(x, y, d, r, v, turn = 0.62, ratio = 1) {
+          const center = 212 + cos(turn) * x + sin(turn) * d - 0.045 * (y - 178),
+            depth = cos(turn) * d - sin(turn) * x,
+            row = y + 0.045 * (center - 212) + 0.065 * depth;
+          for (let j = max(0, Math.ceil(row - r * ratio)); j <= min(H - 1, row + r * ratio); j++) {
+            const span = sqrt(max(0, r * r - ((j - row) / ratio) ** 2));
+            for (let l = max(0, Math.ceil(center - span)); l <= min(W - 1, center + span); l++) {
+              const i = j * W + l,
+                h = depth + sqrt(max(0, span * span - (l - center) ** 2));
+              if (h > z[i]) {
+                z[i] = h;
+                pigment[i] = v;
+              }
+            }
+          }
+        }
+        function lock(fn, r, tone = 0.94) {
+          const path = [];
+          for (let j = 0; j <= 58; j++) {
+            const t = j / 58,
+              p = fn(t),
+              w = r * (0.32 + 0.68 * sin(PI * (0.14 + 0.86 * t)) ** 0.48);
+            path.push([...p, w]);
+            ball(...p, w, tone);
+          }
+          for (let j = 1; j < 58; j++) {
+            let [x, y, d, w] = path[j],
+              dx = path[j + 1][0] - path[j - 1][0],
+              dy = path[j + 1][1] - path[j - 1][1],
+              len = Math.hypot(dx, dy) || 1;
+            for (let h of [-0.54, 0, 0.54]) {
+              const b = w * (h + 0.09 * sin(j / 11));
+              ball(
+                x + (dy / len) * b,
+                y - (dx / len) * b,
+                d + sqrt(max(0, w * w - b * b)) - 0.7,
+                w * 0.19,
+                tone,
+              );
+            }
+          }
+        }
+        for (const s of [-1, 1]) {
+          // Pinna with a continuous raised helix
+          ball(s * 86, 150, -3, 14, 0.72, 0.62, 1.8);
+          for (let a = 0; a < 6.3; a += 0.04)
+            ball(s * (87 + 11 * cos(a)), 149 + 23 * sin(a), 6 + 6 * cos(a), 4, 0.96);
+          lock((t) => [s * (84 + 6 * sin(5 * t)), 163 - t * 27, 11], 4);
+          // Bald pate encircled by a broken wreath of curls
+          for (let row = 0; row < 4; row++)
+            for (let j = 0; j < 10; j++) {
+              const a = 0.79 + j * 0.21 + rand() * 0.09 + row * 0.083,
+                y = 60 + row * 22 + rand() * 13 + 11 * cos(a * 3);
+              const r = section(head, y, 1) + 2,
+                jitter = rand() * 3,
+                swirl = 7 + rand() * 6;
+              if (y > 117 && abs(a - 1.57) < 0.34) continue;
+              lock(
+                (t) => {
+                  let k = a + 0.13 * cos(jitter + 5.9 * t) * (1 - 0.65 * t);
+                  return [
+                    s * r * sin(k),
+                    y + swirl * sin(jitter + 5.9 * t) * (1 - t * 0.55) + 9 * t,
+                    r * cos(k) + t * 7,
+                  ];
+                },
+                8 + rand() * 5,
+                0.85 + rand() * 0.14,
+              );
+            }
+          for (let j = 0; j < 13; j++)
+            ball(s * (74 + rand() * 13), 163 + j * 5, -27 + rand() * 19, 11 + rand() * 5, 0.83);
+        }
+        // Beard mass and interwoven, tapering S-curls
+        ball(0, 252, 42, 60, 0.68, 0.62, 0.93);
+        for (const s of [-1, 1]) {
+          for (let row = 0; row < 4; row++)
+            for (let j = 0; j < 6; j++) {
+              let a = (j + 0.3 + rand() * 0.4) * 0.22,
+                x = sin(a) * 76,
+                d = cos(a) * 89 + 7,
+                start = 224 + row * 15 - 71 * (a / 1.4) ** 1.4 + rand() * 8,
+                phase = rand() * 6,
+                scale = rand() * 4 + 5;
+              if (j < 3 && row === 0) continue;
+              lock(
+                (t) => {
+                  const p = 6.6 * t + phase,
+                    h = t > 0.54 ? (t - 0.54) * 9 : 0;
+                  return [
+                    s * (x * (1 - 0.14 * t) + scale * sin(p) + 5 * sin(h)),
+                    start + t * (31 + row * 4) + 8 * sin(h),
+                    d + row * 3 + 6 * sin(t * 3.5) + 5 * cos(p) + 6 * cos(h) - t * t * 8,
+                  ];
+                },
+                9 + rand() * 5,
+                0.82 + rand() * 0.15,
+              );
+            }
+          for (let j = 0; j < 4; j++)
+            lock(
+              (t) => [
+                s * (6 + j * 4 + 31 * t + 9 * sin(t * 3)),
+                186 + j * 2 + t * 37 - 6 * sin(5 * t),
+                97 + 7 * sin(t * 3) - 13 * t * t - j * 0.7,
+              ],
+              4.6,
+              0.96,
+            );
+        }
+        lock((t) => [3 * sin(7 * t), 225 + t * 43, 99 + 7 * sin(t * 4)], 9);
+        // Truncated herm, neck and himation folds
+        const body = [
+          [192, 51, 55],
+          [251, 62, 65],
+          [287, 72, 73],
+          [310, 103, 84],
+          [345, 171, 103],
+          [370, 186, 113],
+          [390, 170, 106],
+          [420, 103, 86],
+          [433, 78, 76],
+        ];
+        for (let y = 192; y < 433; y += 0.45) {
+          const rx = section(body, y, 1),
+            rz = section(body, y, 2);
+          for (let a = -2.4; a < 2.4; a += 0.003) {
+            const x = rx * sin(a),
+              q = y + 0.32 * x - 0.00135 * x * x + 9 * sin(0.024 * x + 0.009 * y),
+              f = cos(a);
+            let d = rz * f - 15 + 11 * G((abs(x) - 54 + (y - 290) * 0.49) / 14) * G((y - 306) / 57);
+            let v = 0.92;
+            if (q > 262) {
+              const u = clamp((q - 262) / 26);
+              d +=
+                u *
+                (11 +
+                  9 * sin(q * 0.125) +
+                  5 * sin(q * 0.245 + 1) +
+                  2 * sin(0.33 * q + x * 0.013) +
+                  6 * cos(x * 0.045));
+              v += u * 0.06;
+            }
+            dot(x, y, d, v, -0.12);
+          }
+        }
+        // Smooth connected samples, then estimate normals and horizon occlusion.
+        for (let pass = 0; pass < 3; pass++) {
+          const tmp = z.slice();
+          for (let i = W; i < N - W; i++) {
+            let a = 0,
+              b = 0,
+              c = 0;
+            for (let k of [-W, -1, 0, 1, W]) {
+              if (tmp[i + k] > -400 && (tmp[i] < -400 || abs(tmp[i + k] - tmp[i]) < 9)) {
+                a += tmp[i + k];
+                b++;
+                c += pigment[i + k];
+              }
+            }
+            if (b >= 3) {
+              z[i] = a / b;
+              pigment[i] = c / b;
+            }
+          }
+        }
+        const nx = new Float32Array(N),
+          ny = nx.slice(),
+          nz = nx.slice(),
+          ao = nx.slice(),
+          noise = nx.slice();
+        for (let i = W; i < N - W; i++)
+          if (z[i] > -400) {
+            const slope = (k) => clamp(z[i] - z[i + k], -6, 6),
+              x = slope(1) - slope(-1),
+              y = slope(W) - slope(-W),
+              l = Math.hypot(x, y, 2);
+            nx[i] = x / l;
+            ny[i] = y / l;
+            nz[i] = 2 / l;
+            let occ = 0;
+            for (const k of [-1, 1, W, -W, W + 1, W - 1, -W + 1, -W - 1]) {
+              let peak = 0;
+              for (const j of [3, 7, 14, 29]) peak = max(peak, ((z[i + j * k] ?? -500) - z[i]) / j);
+              occ += Math.atan(peak);
+            }
+            ao[i] = pigment[i] * max(0.21, 1 - occ * 0.085);
+            noise[i] = rand() - 0.5;
+          }
+        const four = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5],
+          eight = Array.from(
+            { length: 64 },
+            (_, i) => four[(i & 3) + ((i >> 3) & 3) * 4] * 4 + [0, 2, 3, 1][((i >> 2) & 1) + (i >> 5) * 2],
+          );
+        const settings = { mode: 2, angle: 38, contrast: 119, pixel: 1, drift: 18, mood: 0 };
+        const poses = [
+            [0, 0, 1, 1],
+            [24, 0.04, 1.12, 1.6],
+            [-67, -0.03, 1.28, 1.25],
+            [10, 0.14, 0.94, 2.3],
+          ],
+          pose = poses[0].slice();
+        let tx = 0,
+          ty = 0,
+          px = 0,
+          py = 0,
+          last = -100,
+          time = 0,
+          dirty = true,
+          img,
+          light,
+          ink;
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+        function colors() {
+          const style = getComputedStyle(canvas),
+            rgb = (key) => style.getPropertyValue(key).trim().split(' ').map(Number);
+          light = rgb('--stone');
+          ink = rgb('--etch');
+          dirty = true;
+        }
+        colors();
+        canvas.onpointermove = (e) => {
+          let r = canvas.getBoundingClientRect();
+          tx = (e.clientX - r.left) / r.width - 0.5;
+          ty = (e.clientY - r.top) / r.height - 0.5;
+          dirty = true;
+        };
+        canvas.onpointerleave = () => {
+          tx = ty = 0;
+          dirty = true;
+        };
+        function render(now) {
+          requestAnimationFrame(render);
+          if (document.hidden || now - last < 40) return;
+          const delta = min(90, now - last),
+            ease = reduced.matches ? 1 : 1 - exp(-delta / 165),
+            s = settings;
+          if (!dirty && (reduced.matches || !s.drift || delta < 80)) return;
+          last = now;
+          px += (tx - px) * ease;
+          py += (ty - py) * ease;
+          let dist = abs(tx - px) + abs(ty - py);
+          pose.forEach((v, i) => {
+            const gap = poses[s.mood][i] - v;
+            dist += abs(gap);
+            pose[i] += gap * ease;
+          });
+          dirty = dist > 0.001;
+          if (!reduced.matches) time += delta * 0.000035 * s.drift * pose[3];
+          const angle = ((s.angle + pose[0] + px * 76 + sin(time) * 2) * PI) / 180,
+            lx = sin(angle) * 0.9,
+            ly = -cos(angle) * 0.9 + py * 0.6,
+            lz = 0.5,
+            p = s.pixel,
+            w = Math.floor(W / p),
+            h = Math.floor(H / p);
+          if (!img || w !== canvas.width) {
+            canvas.width = w;
+            canvas.height = h;
+            img = ctx.createImageData(w, h);
+          }
+          const rgba = img.data,
+            err = new Float32Array(w * h + 2 * w + 2),
+            drift = sin(time * 1.6);
+          for (let y = 0; y < h; y++)
+            for (let x = 0; x < w; x++) {
+              const i = ((y * p) | 0) * W + ((x * p) | 0),
+                j = y * w + x;
+              if (!nz[i]) {
+                rgba[4 * j + 3] = 0;
+                continue;
+              }
+              const key = nx[i] * lx + ny[i] * ly + nz[i] * lz,
+                rim = max(0, -nx[i] * 0.87 - ny[i] * 0.37 - nz[i] * 0.18);
+              let v = (0.22 + 0.87 * max(0, key) + rim * 0.57 + 0.055 * nz[i]) * ao[i] + pose[1];
+              v = clamp(((v - 0.45) * pose[2] * s.contrast) / 100 + 0.46 + noise[i] * (0.1 + 0.075 * drift));
+              let lit;
+              if (s.mode === 2) {
+                const value = v + err[j];
+                lit = value >= 0.5;
+                const spill = (value - Number(lit)) / 8;
+                if (x + 1 < w) err[j + 1] += spill;
+                if (x + 2 < w) err[j + 2] += spill;
+                if (x > 0) err[j + w - 1] += spill;
+                err[j + w] += spill;
+                if (x + 1 < w) err[j + w + 1] += spill;
+                err[j + 2 * w] += spill;
+              } else if (s.mode === 3) {
+                const a = (x % 4) - 1.5,
+                  b = (y % 4) - 1.5;
+                lit = v > (a * a + b * b + noise[i] * 0.9) / 5.5;
+              } else
+                lit =
+                  v >
+                  (s.mode === 1
+                    ? (eight[(x & 7) + 8 * (y & 7)] + 0.5) / 64
+                    : (four[(x & 3) + 4 * (y & 3)] + 0.5) / 16);
+              const col = lit ? light : ink;
+              rgba[4 * j] = col[0];
+              rgba[4 * j + 1] = col[1];
+              rgba[4 * j + 2] = col[2];
+              rgba[4 * j + 3] = 255;
+            }
+          ctx.putImageData(img, 0, 0);
+        }
+        render(performance.now());
+        return {
+          settings,
+          update(o) {
+            Object.assign(settings, o);
+            colors();
+          },
+        };
+      }
+      portrait = sculpture($('bust'));
+      const coords = [
+        [15, 44],
+        [49, 21],
+        [82, 21],
+        [49, 72],
+        [82, 72],
+      ];
+      let phase = 0,
+        attempts = 0,
+        earned = false,
+        solved = false,
+        choice = -1;
+      $('moods').innerHTML = moods
+        .map((m, i) => '<button class="chip" data-id="' + i + '">' + m + '</button>')
+        .join('');
+      function mood(i) {
+        portrait.update({ mood: i });
+        for (const el of $('moods').children) el.setAttribute('aria-pressed', Number(el.dataset.id) === i);
+      }
+      $('moods').onclick = (e) => {
+        if (e.target.matches('button')) mood(+e.target.dataset.id);
+      };
+      $('angle').oninput = (e) => {
+        portrait.update({ angle: +e.target.value });
+        $('angleVal').value = e.target.value + '°';
+      };
+      function toggle(control, target) {
+        $(target).hidden = !$(target).hidden;
+        $(control).setAttribute('aria-expanded', !$(target).hidden);
+      }
+      $('tune').onclick = () => toggle('tune', 'tuning');
+      $('lens').onclick = () => {
+        toggle('lens', 'detail');
+        if (!$('detail').hidden) $('close').focus();
+      };
+      $('close').onclick = () => {
+        toggle('lens', 'detail');
+        $('lens').focus();
+      };
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !$('detail').hidden) $('close').click();
+      });
+      function lens() {
+        const n = earned ? 4 : 3;
+        $('score').textContent = n + '/5';
+        $('bar').innerHTML = ticks(n);
+        $('facets').innerHTML = ['Recall', 'Explain', 'Apply', 'Critique']
+          .map((v, i) => {
+            const score = [4, 4, n, 2][i];
+            return (
+              '<div><div class="row small">' +
+              v +
+              '<span class="mono">' +
+              score +
+              '/5</span></div>' +
+              ticks(score) +
+              '</div>'
+            );
+          })
+          .join('');
+        $('evidence').textContent = earned
+          ? 'Today · Independent application passed.'
+          : attempts
+            ? 'Today · Guided practice. No promotion.'
+            : '';
+      }
+      coords.forEach(([x, y], i) => {
+        const el = document.createElement(i ? 'div' : 'button');
+        el.id = 's' + i;
+        el.style.cssText = 'left:' + x + '%;top:' + y + '%';
+        if (!i) {
+          el.onclick = () => advance(1);
+          el.setAttribute('aria-label', 'Partition node S1');
+        }
+        $('net').append(el);
+      });
+      function network() {
+        const isolated = phase > 0 && !solved,
+          leader = phase === 2 ? 2 : 0;
+        let links = '';
+        coords.forEach(([x, y], i) => {
+          const el = $('s' + i);
+          el.className = 'node' + (i === 0 && isolated ? ' split' : i === leader ? ' leader' : '');
+          let label =
+            i === 0 && isolated ? 'X · 42/7' : i === leader ? (phase === 2 ? 'Leader · 8' : 'Leader · 7') : '';
+          if (solved && i === 0) label = 'X · 42/7';
+          el.innerHTML = 'S' + (i + 1) + (label ? '<small>' + label + '</small>' : '');
+          for (let j = i + 1; j < coords.length; j++) {
+            const [u, v] = coords[j],
+              kind = !i && isolated ? 'cut' : i === leader || j === leader ? 'beat' : '';
+            links += '<line class="' + kind + '" x1="' + x + '" y1="' + y + '" x2="' + u + '" y2="' + v + '"/>';
+          }
+        });
+        $('links').innerHTML = links + (isolated ? '<path class="wall" d="M31 7V93"/>' : '');
+        $('s0').disabled = phase > 0;
+        $('term').textContent = phase === 2 ? 'Term 8' : 'Term 7';
+        $('votes').textContent = ['5 connected', '1 isolated', '4/5 votes · S3'][phase];
+        $('partition').disabled = phase !== 0;
+        $('elect').disabled = phase !== 1;
+        $('elect').className = phase === 1 ? 'primary' : 'key';
+        $('summary').textContent = solved
+          ? 'S1 rejects the request. Its entry at 42 is from term 7, while S3 requires term 8. Neither log changes.'
+          : [
+              'S1 leads. All five servers have committed through index 41.',
+              'S1 keeps X at index 42 in term 7. The other four servers time out.',
+              'S3 replicates Y at 42 in term 8. On reconnect, it sends Z at 43 with prevLogIndex 42 and prevLogTerm 8.',
+            ][phase];
+      }
+      function options(labels) {
+        $('options').innerHTML = labels
+          .map((s, i) => '<button class="key" data-n="' + i + '">' + s + '</button>')
+          .join('');
+      }
+      function advance(n) {
+        if (n !== 0 && n !== phase + 1) return;
+        phase = n;
+        solved = false;
+        choice = -1;
+        $('signal').hidden = true;
+        mood([0, 1, 1][n]);
+        network();
+        lens();
+        $('question').textContent = [
+          'Is a matching index enough for S1 to accept the next entry?',
+          'What will S1 do with the new leader’s first append request?',
+          'When S1 reconnects, how does it respond to that request?',
+        ][phase];
+        options(['Append Z', 'Reject the append', 'Replace X with Z']);
+        $('options').hidden = phase !== 2;
+      }
+      $('partition').onclick = () => advance(1);
+      $('elect').onclick = () => advance(2);
+      $('reset').onclick = () => advance(0);
+      $('options').onclick = (e) => {
+        if (phase !== 2 || solved || !e.target.matches('button')) return;
+        const answer = +e.target.dataset.n,
+          first = !attempts;
+        attempts++;
+        const note = $('signal');
+        note.hidden = false;
+        if (answer !== 1) {
+          mood(2);
+          note.className = 'retry';
+          note.textContent = 'Prediction conflicts with the replication check. Mastery unchanged.';
+          $('question').textContent =
+            attempts === 1
+              ? 'Which term does S1 actually have at index 42?'
+              : 'S1 has term 7 at 42, but S3 requires term 8. Can the previous entry check pass?';
+          options(attempts === 1 ? ['Term 8', 'Term 7'] : ['Yes', 'No']);
+          choice = attempts === 1 ? 1 : 2;
+        } else if (choice === 1) {
+          choice = 2;
+          $('question').textContent = 'Can S1 accept Z if the request requires term 8 at index 42?';
+          options(['Yes', 'No']);
+          note.textContent = 'S1 has X from term 7.';
+        } else {
+          solved = true;
+          earned = earned || first;
+          network();
+          mood(3);
+          note.className = '';
+          note.textContent = first
+            ? 'Brain Diff · +1 unprompted application check · Log Matching 3/5 → 4/5'
+            : 'Practice recorded · Log Matching stays at ' + (earned ? '4' : '3') + '/5';
+          $('question').textContent =
+            'What must S3 send next to repair the conflicting entry without losing the shared prefix?';
+          $('options').hidden = true;
+        }
+        lens();
+      };
+
+      advance(0);
+    </script>
+  </body>
+</html>
